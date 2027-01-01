@@ -2,10 +2,12 @@
 
 An interactive, zero-dependency web simulator for learning airport traffic pattern geometry, wind correction, and leg-by-leg timing in **Microsoft Flight Simulator** (and general aviation training).
 
-## Simulator Variants
+## Simulator Variants & Companion Tools
 
-- **Abstract Airport (`index.html`):** Clean runway-up schematic view with customizable runway length, heading, and field elevation.
+- **Welcome & Training Guide (`index.html`):** Landing page explaining what the simulation models, how to practice effectively, and color-coded leg references.
+- **Abstract Airport (`abstract.html`):** Clean runway-up schematic view with customizable runway length, heading, and field elevation.
 - **KPHL — Philadelphia International Airport (`phl.html`):** North-Up real-airport variant overlaid on a greyed-down real satellite or street/river basemap (Esri World Imagery / OpenStreetMap) with official FAA coordinates and headings for **Runway 27R** (`9,500 ft`, `267°M / 255°T`) and **Runway 35** (`6,500 ft`, `351°M / 339°T`) at KPHL (`36 ft MSL`).
+- **Companion ATC Simulator:** [PHL ATC Approach & Handoff Simulator](https://aengineerdu.github.io/PHL-Approach-and-Land/) — visualizes how inbound aircraft approaching KPHL transition from En-Route Center (ZNY/ZDC) through PHL TRACON Feeder & Final to Tower and Ground.
 
 ## Key Features
 
@@ -38,7 +40,8 @@ No build tools or server required—just open `index.html` in any modern web bro
 ## Project Structure
 
 ```text
-├── index.html       # Abstract Airport simulator interface
+├── index.html       # Welcome & training guide landing page
+├── abstract.html    # Abstract Airport simulator interface
 ├── phl.html         # KPHL (Philadelphia) real-airport variant (RWY 27R & 35)
 ├── styles.css       # Dark cockpit / EFB styling
 ├── aircraft.js      # POH aircraft profiles (C172, Bonanza G36, SR22, 737-800)

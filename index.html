@@ -3,12 +3,405 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MSFS Traffic Pattern &amp; Timing Simulator</title>
+  <title>Welcome — MSFS Traffic Pattern &amp; Timing Simulator</title>
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    .welcome-main {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Hero Card */
+    .hero-card {
+      background: radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.16), transparent 48%),
+                  linear-gradient(135deg, #111c33 0%, #0f172a 65%, #0c1426 100%);
+      border: 1px solid #2a3f63;
+      border-radius: var(--radius);
+      padding: 28px 28px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .hero-copy {
+      flex: 1 1 480px;
+      max-width: 760px;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 12px;
+    }
+
+    .hero-copy h2 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    .hero-copy p {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 8px;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .cta-primary {
+      background: var(--accent-strong);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.35);
+    }
+
+    .cta-primary:hover {
+      background: #0369a1;
+    }
+
+    .cta-secondary {
+      background: var(--panel-alt);
+      color: #f8fafc;
+      border: 1px solid #334a70;
+    }
+
+    .cta-secondary:hover {
+      border-color: var(--accent);
+      background: #1c2a44;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(132px, 1fr));
+      gap: 10px;
+      flex: 0 1 300px;
+    }
+
+    .stat-tile {
+      background: rgba(8, 13, 24, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-tile strong {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    .stat-tile span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Section Headings */
+    .section-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #cbd5e1;
+    }
+
+    .section-lead {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Feature Grid */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .feature-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .feature-icon {
+      font-size: 18px;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+
+    .feature-card h3 {
+      margin: 0;
+      font-size: 14px;
+      color: #f8fafc;
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Step-by-Step Training Workflow */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .step-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .step-card h3 {
+      margin: 0;
+      font-size: 13.5px;
+      color: #f8fafc;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    /* Two-Column Lower Section */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+    }
+
+    /* Variant Comparison Cards */
+    .variant-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .variant-item {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .variant-item h3 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      color: #f8fafc;
+    }
+
+    .variant-item p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .variant-link {
+      flex-shrink: 0;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--accent-strong);
+      padding: 7px 12px;
+      border-radius: 6px;
+      margin-top: 2px;
+    }
+
+    .variant-link:hover {
+      background: #0369a1;
+    }
+
+    /* Leg Color Legend */
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .legend-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .legend-pill strong {
+      display: block;
+      font-size: 12.5px;
+      color: #f8fafc;
+    }
+
+    .legend-pill span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Pro Tips Strip */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .tip-box {
+      background: rgba(14, 165, 233, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .tip-box strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .tip-box p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    /* Companion ATC Simulator Banner */
+    .companion-card {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.1) 0%, #0f172a 65%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .companion-copy {
+      flex: 1 1 420px;
+    }
+
+    .companion-copy h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: #f8fafc;
+    }
+
+    .companion-copy p {
+      margin: 0;
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 1180px) {
+      .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .feature-grid,
+      .steps-grid,
+      .tips-grid,
+      .legend-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-stats {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header & Playback Bar -->
+    <!-- Top Header & Navigation -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">✈</div>
@@ -19,297 +412,311 @@
       </div>
 
       <div class="quick-selectors">
-        <div class="segmented" role="group" aria-label="Simulator Variant">
-          <a href="index.html" class="seg-btn seg-link active">Abstract</a>
+        <div class="segmented" role="group" aria-label="Simulator Pages">
+          <a href="index.html" class="seg-btn seg-link active">Welcome</a>
+          <a href="abstract.html" class="seg-btn seg-link">Abstract</a>
           <a href="phl.html" class="seg-btn seg-link">KPHL (PHL)</a>
         </div>
-
-        <label class="select-group">
-          <span>Aircraft</span>
-          <select id="aircraftSelect"></select>
-        </label>
-
-        <div class="segmented" role="group" aria-label="Pattern Type">
-          <button type="button" class="seg-btn active" data-mode="circuit">Full Circuit</button>
-          <button type="button" class="seg-btn" data-mode="entry45">45° Entry</button>
-        </div>
-
-        <div class="segmented" role="group" aria-label="Traffic Direction">
-          <button type="button" class="seg-btn active" data-side="left">Left Traffic</button>
-          <button type="button" class="seg-btn" data-side="right">Right Traffic</button>
-        </div>
-
         <a href="credits.html" class="nav-credits-link">Credits</a>
       </div>
     </header>
 
-    <!-- Main 2-Column Workspace -->
-    <main class="workspace">
-      <!-- Left Sidebar: Wind, Altitude, Runway & Cue Controls -->
-      <aside class="sidebar">
-        <!-- Wind Card -->
+    <main class="welcome-main">
+      <!-- Hero Banner -->
+      <section class="hero-card">
+        <div class="hero-copy">
+          <span class="hero-kicker">MSFS &amp; General Aviation Training Aid</span>
+          <h2>Visualize the Traffic Pattern, Wind Drift, and Timing Before You Fly</h2>
+          <p>
+            Flying a crisp, stabilized airport traffic pattern comes down to knowing
+            <strong>where you are</strong>, <strong>how much time you have on each leg</strong>,
+            and <strong>how wind changes your groundspeed and crab angle</strong>. This interactive
+            simulator pairs a top-down Plan View with a synchronized Vertical Profile so you can
+            rehearse every callout, turn, and descent rate—from a Cessna 172 to a Boeing 737-800.
+          </p>
+          <div class="hero-actions">
+            <a href="abstract.html" class="cta-btn cta-primary">✈ Launch Abstract Simulator</a>
+            <a href="phl.html" class="cta-btn cta-secondary">🗺 Launch KPHL (Philadelphia) View</a>
+          </div>
+        </div>
+
+        <div class="hero-stats" aria-label="Simulator Highlights">
+          <div class="stat-tile">
+            <strong>4 Aircraft</strong>
+            <span>C172, Bonanza G36, SR22, B737-800</span>
+          </div>
+          <div class="stat-tile">
+            <strong>2 Views</strong>
+            <span>Synchronized Plan &amp; Vertical Profile</span>
+          </div>
+          <div class="stat-tile">
+            <strong>NM &amp; SM</strong>
+            <span>Dual-unit distance rings &amp; telemetry</span>
+          </div>
+          <div class="stat-tile">
+            <strong>0–25 kt</strong>
+            <span>Full 360° wind triangle &amp; crab math</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- What This Simulation Models -->
+      <section class="card">
+        <h2 class="section-title">What This Simulation Models</h2>
+        <p class="section-lead">
+          Every geometry line, turn arc, and leg timer is computed dynamically from your chosen aircraft, wind, and airport parameters.
+        </p>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">🧭</div>
+            <h3>Wind Triangle &amp; Crab Angles</h3>
+            <p>
+              Set any relative wind direction and speed using the interactive compass dial or
+              presets. Watch groundspeed, leg duration, and nose crab angle update instantly on
+              every leg and turn.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">↻</div>
+            <h3>Banked Turn Aerodynamics</h3>
+            <p>
+              Turns are modeled as coordinated circular arcs using aerodynamic turn rate
+              (configurable from <code>15°</code> to <code>30°</code> bank) with wind-integrated
+              turn times and roll-in lead points.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">📉</div>
+            <h3>Smoothed Vertical Profile</h3>
+            <p>
+              Track altitude in both <strong>AGL</strong> and <strong>MSL</strong> against Distance
+              or Time, complete with TPA, crosswind turn reference, density-altitude climb derating,
+              and a 3.0° PAPI glideslope line on final.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">📋</div>
+            <h3>Live Cockpit Callouts</h3>
+            <p>
+              Follow real-time power, flaps, target KIAS, VSI, and leg-countdown callouts tailored
+              to each aircraft's POH—plus a clickable leg-by-leg timing table to jump to any phase.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- How to Use It Effectively -->
+      <section class="card">
+        <h2 class="section-title">How to Use This Simulator Effectively</h2>
+        <p class="section-lead">
+          Follow this 5-step practice routine to build reliable mental timing before launching Microsoft Flight Simulator.
+        </p>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">Step 01</span>
+            <h3>Choose Airport &amp; Aircraft</h3>
+            <p>
+              Start in <strong>Abstract</strong> for clean runway-up geometry, or switch to
+              <strong>KPHL</strong> to see real-world scale over Philadelphia's RWY 27R or 35.
+              Begin with the <strong>Cessna 172</strong> as your timing baseline.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num">Step 02</span>
+            <h3>Study a Calm-Wind Circuit</h3>
+            <p>
+              Press <strong>▶ Play</strong> at <code>1×</code> or <code>2×</code>. Watch the
+              Cockpit Callout Banner and note how many seconds each leg lasts—especially from
+              <em>Abeam the Numbers</em> through <em>Base</em> and <em>Final</em>.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num">Step 03</span>
+            <h3>Introduce Realistic Winds</h3>
+            <p>
+              Drag the <strong>Wind Compass Dial</strong> or click presets like
+              <em>12kt Head</em> or <em>10kt R X-Wind</em>. Observe how a crosswind requires
+              crabbing and how a tailwind on base shortens your time before turning final.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num">Step 04</span>
+            <h3>Drill Key Transition Points</h3>
+            <p>
+              Click any row in the <strong>Leg-by-Leg Breakdown Table</strong> (or drag the
+              timeline scrubber) to jump straight to <em>Abeam the Numbers</em> or <em>Base</em>.
+              Toggle <strong>vs. Distance</strong> and <strong>vs. Time</strong> on the Vertical Profile.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num">Step 05</span>
+            <h3>Compare Faster Airframes</h3>
+            <p>
+              Switch to the <strong>Bonanza G36</strong>, <strong>Cirrus SR22</strong>, or
+              <strong>Boeing 737-800</strong>. Notice how higher speeds widen turn radii, increase
+              downwind width, and compress cockpit workload if you don't plan ahead.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Two-Column: Variants & Pattern Leg Color Legend -->
+      <div class="two-col">
         <section class="card">
-          <div class="card-header">
-            <h2>Wind &amp; Relative Direction</h2>
-            <span id="windSummaryBadge" class="badge">Calm</span>
-          </div>
-
-          <div class="wind-compass-wrap">
-            <canvas id="windDial" width="168" height="168" aria-label="Interactive wind direction dial"></canvas>
-            <div class="wind-components">
-              <div class="comp-row">
-                <span class="comp-label">Relative Dir</span>
-                <span id="windRelReadout" class="comp-val">000°</span>
+          <h2 class="section-title">Two Simulator Views</h2>
+          <p class="section-lead">Switch seamlessly between both modes from the top navigation bar.</p>
+          <div class="variant-list">
+            <div class="variant-item">
+              <div>
+                <h3>Abstract Airport (Runway-Up)</h3>
+                <p>
+                  Clean schematic view with customizable runway length (<code>2,500–11,000 ft</code>),
+                  runway heading, field elevation (<code>0–7,000 ft MSL</code>), pattern width, and
+                  overall width/length dimension bars. Ideal for learning pure geometry and
+                  high-elevation density altitude effects.
+                </p>
               </div>
-              <div class="comp-row">
-                <span class="comp-label">From (Mag)</span>
-                <span id="windMagReadout" class="comp-val">360° / 0 kt</span>
-              </div>
-              <div class="comp-row">
-                <span class="comp-label">Head / Tail</span>
-                <span id="windHeadReadout" class="comp-val">0 kt</span>
-              </div>
-              <div class="comp-row">
-                <span class="comp-label">Crosswind</span>
-                <span id="windCrossReadout" class="comp-val">0 kt</span>
-              </div>
+              <a href="abstract.html" class="variant-link">Open Abstract</a>
             </div>
-          </div>
 
-          <div class="control-row">
-            <label for="windDirSlider">
-              <span>Wind Direction (Rel. to RWY)</span>
-              <strong id="windDirVal">0°</strong>
-            </label>
-            <input id="windDirSlider" type="range" min="0" max="355" step="5" value="0" />
-          </div>
-
-          <div class="control-row">
-            <label for="windSpeedSlider">
-              <span>Wind Speed</span>
-              <strong id="windSpeedVal">0 kt</strong>
-            </label>
-            <input id="windSpeedSlider" type="range" min="0" max="25" step="1" value="0" />
-          </div>
-
-          <div class="preset-grid">
-            <button type="button" class="preset-btn" data-wdir="0" data-wspd="0">Calm</button>
-            <button type="button" class="preset-btn" data-wdir="0" data-wspd="12">12kt Head</button>
-            <button type="button" class="preset-btn" data-wdir="30" data-wspd="12">Qtr Right</button>
-            <button type="button" class="preset-btn" data-wdir="90" data-wspd="10">10kt R X-Wind</button>
-            <button type="button" class="preset-btn" data-wdir="270" data-wspd="10">10kt L X-Wind</button>
-            <button type="button" class="preset-btn" data-wdir="180" data-wspd="10">10kt Tail</button>
+            <div class="variant-item">
+              <div>
+                <h3>KPHL — Philadelphia International (North-Up)</h3>
+                <p>
+                  Real-airport overlay on greyed-down <strong>Satellite</strong> (Esri World Imagery)
+                  or <strong>Street/River Map</strong> (OpenStreetMap) tiles using official FAA
+                  coordinates for <strong>RWY 27R</strong> (<code>9,500 ft</code>) and
+                  <strong>RWY 35</strong> (<code>6,500 ft</code>) at <code>36 ft MSL</code>.
+                </p>
+              </div>
+              <a href="phl.html" class="variant-link">Open KPHL</a>
+            </div>
           </div>
         </section>
 
-        <!-- Altitude & Airport Geometry Card -->
         <section class="card">
-          <div class="card-header">
-            <h2>Airport &amp; Pattern Geometry</h2>
-          </div>
-
-          <div class="control-row">
-            <label for="tpaSlider">
-              <span>Pattern Altitude (AGL)</span>
-              <strong id="tpaVal">1,000 ft</strong>
-            </label>
-            <input id="tpaSlider" type="range" min="600" max="2000" step="100" value="1000" />
-          </div>
-
-          <div class="control-row">
-            <label for="fieldElevSlider">
-              <span>Field Elevation (MSL)</span>
-              <strong id="fieldElevVal">500 ft</strong>
-            </label>
-            <input id="fieldElevSlider" type="range" min="0" max="7000" step="250" value="500" />
-          </div>
-
-          <div class="control-row">
-            <label for="widthSlider">
-              <span>Downwind Distance</span>
-              <strong id="widthVal">0.75 NM (0.86 SM)</strong>
-            </label>
-            <input id="widthSlider" type="range" min="0.50" max="3.00" step="0.05" value="0.75" />
-          </div>
-
-          <div class="control-row">
-            <label for="rwyLenSlider">
-              <span>Runway Length</span>
-              <strong id="rwyLenVal">4,000 ft</strong>
-            </label>
-            <input id="rwyLenSlider" type="range" min="2500" max="11000" step="500" value="4000" />
-          </div>
-
-          <div class="control-row">
-            <label for="rwyNumSlider">
-              <span>Runway Heading</span>
-              <strong id="rwyNumVal">RWY 36 (360°)</strong>
-            </label>
-            <input id="rwyNumSlider" type="range" min="1" max="36" step="1" value="36" />
-          </div>
-
-          <div class="control-row">
-            <label for="bankAngleSlider">
-              <span>Turn Bank Angle</span>
-              <strong id="bankAngleVal">25°</strong>
-            </label>
-            <input id="bankAngleSlider" type="range" min="15" max="30" step="1" value="25" />
-          </div>
-        </section>
-
-        <!-- Visual Cues Card -->
-        <section class="card">
-          <div class="card-header">
-            <h2>Visual Reference Cues</h2>
-          </div>
-          <label class="toggle-item">
-            <input type="checkbox" id="toggleRings" checked />
-            <span>Distance Rings from Runway Center (NM &amp; SM)</span>
-          </label>
-          <label class="toggle-item">
-            <input type="checkbox" id="toggleCues" checked />
-            <span>Pilot Cues (Abeam Numbers, 45° Base Sightline)</span>
-          </label>
-          <label class="toggle-item">
-            <input type="checkbox" id="toggleCrab" checked />
-            <span>Show Heading / Crab Angle Vector</span>
-          </label>
-          <label class="toggle-item">
-            <input type="checkbox" id="toggleLegBadges" checked />
-            <span>Show Leg Time Badges on Map</span>
-          </label>
-          <label class="toggle-item">
-            <input type="checkbox" id="toggleCumTime" checked />
-            <span>Show Cumulative Time on Simulation</span>
-          </label>
-        </section>
-      </aside>
-
-      <!-- Right Main Stage -->
-      <section class="stage">
-        <!-- Live Pilot Callout & Playback Strip -->
-        <div class="playback-bar card">
-          <div class="playback-controls">
-            <button type="button" id="playPauseBtn" class="btn-primary">▶ Play</button>
-            <button type="button" id="resetBtn" class="btn-secondary">↺ Reset</button>
-            <div class="speed-group" role="group" aria-label="Simulation Speed">
-              <button type="button" class="speed-btn active" data-speed="1">1×</button>
-              <button type="button" class="speed-btn" data-speed="2">2×</button>
-              <button type="button" class="speed-btn" data-speed="4">4×</button>
-              <button type="button" class="speed-btn" data-speed="8">8×</button>
-            </div>
-          </div>
-
-          <div class="scrubber-wrap">
-            <input id="timeScrubber" type="range" min="0" max="100" step="0.1" value="0" />
-            <div class="scrubber-meta">
-              <span id="elapsedLabel">0:00</span>
-              <span id="currentLegTimerBadge" class="leg-timer-pill">Ready</span>
-              <span id="totalTimeLabel">0:00</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Cockpit Callout Banner -->
-        <div class="callout-banner card" id="calloutBanner">
-          <div class="callout-left">
-            <span class="callout-leg-dot" id="calloutDot"></span>
-            <div>
-              <div class="callout-title-row">
-                <strong id="calloutLegName">Takeoff Roll</strong>
-                <span id="calloutCountdown" class="countdown-tag">0s remaining on leg</span>
-              </div>
-              <p id="calloutInstruction" class="callout-text">Apply full power, track centerline, rotate at 55 KIAS.</p>
-            </div>
-          </div>
-          <div class="callout-config">
-            <div class="cfg-pill"><span>Power</span><strong id="cfgPower">Full</strong></div>
-            <div class="cfg-pill"><span>Flaps</span><strong id="cfgFlaps">0°</strong></div>
-            <div class="cfg-pill"><span>Target IAS</span><strong id="cfgIas">55 kt</strong></div>
-            <div class="cfg-pill"><span>Target VSI</span><strong id="cfgVsi">0 fpm</strong></div>
-          </div>
-        </div>
-
-        <!-- Telemetry Strip -->
-        <div class="telemetry-grid">
-          <div class="tele-card">
-            <span class="tele-label">Indicated / Ground Spd</span>
-            <strong id="teleSpeed">0 / 0 kt</strong>
-          </div>
-          <div class="tele-card">
-            <span class="tele-label">Altitude (AGL / MSL)</span>
-            <strong id="teleAlt">0 / 500 ft</strong>
-          </div>
-          <div class="tele-card">
-            <span class="tele-label">Vertical Speed (VSI)</span>
-            <strong id="teleVsi">0 fpm</strong>
-          </div>
-          <div class="tele-card">
-            <span class="tele-label">Heading (Crab)</span>
-            <strong id="teleHdg">360° (0°)</strong>
-          </div>
-          <div class="tele-card highlight">
-            <span class="tele-label">Dist. from RWY Center</span>
-            <strong id="teleDistCenter">0.00 NM / 0.00 SM</strong>
-          </div>
-          <div class="tele-card highlight">
-            <span class="tele-label">Offset from Centerline</span>
-            <strong id="teleOffset">0.00 NM / 0.00 SM</strong>
-          </div>
-        </div>
-
-        <!-- Dual View: Plan View + Vertical Profile -->
-        <div class="views-grid">
-          <div class="card view-card">
-            <div class="card-header">
-              <h2>Plan View (Top-Down)</h2>
-              <span class="hint-text">Runway-Up • Distances from RWY Center in NM &amp; SM</span>
-            </div>
-            <div class="canvas-box plan-box">
-              <canvas id="planCanvas"></canvas>
-            </div>
-          </div>
-
-          <div class="card view-card">
-            <div class="card-header">
-              <h2>Vertical Profile</h2>
-              <div class="segmented small" role="group" aria-label="Vertical Axis Mode">
-                <button type="button" class="seg-btn active" data-vaxis="distance">vs. Distance</button>
-                <button type="button" class="seg-btn" data-vaxis="time">vs. Time (sec)</button>
+          <h2 class="section-title">Color-Coded Pattern Legs</h2>
+          <p class="section-lead">Each phase uses a consistent color across the Plan View, Vertical Profile, and Table.</p>
+          <div class="legend-grid">
+            <div class="legend-pill">
+              <span class="legend-swatch" style="background:#38bdf8"></span>
+              <div>
+                <strong>Upwind (Departure)</strong>
+                <span>Climb at Vy to within 300 ft of TPA</span>
               </div>
             </div>
-            <div class="canvas-box vertical-box">
-              <canvas id="verticalCanvas"></canvas>
+            <div class="legend-pill">
+              <span class="legend-swatch" style="background:#a78bfa"></span>
+              <div>
+                <strong>Crosswind</strong>
+                <span>Finish climb to TPA &amp; level off</span>
+              </div>
+            </div>
+            <div class="legend-pill">
+              <span class="legend-swatch" style="background:#2dd4bf"></span>
+              <div>
+                <strong>45° Downwind Entry</strong>
+                <span>Intercept midfield downwind at TPA</span>
+              </div>
+            </div>
+            <div class="legend-pill">
+              <span class="legend-swatch" style="background:#34d399"></span>
+              <div>
+                <strong>Downwind (to Abeam)</strong>
+                <span>Hold TPA &amp; constant lateral offset</span>
+              </div>
+            </div>
+            <div class="legend-pill">
+              <span class="legend-swatch" style="background:#fbbf24"></span>
+              <div>
+                <strong>Abeam → Base</strong>
+                <span>Reduce power, flaps 1st notch, descend</span>
+              </div>
+            </div>
+            <div class="legend-pill">
+              <span class="legend-swatch" style="background:#fb923c"></span>
+              <div>
+                <strong>Base Leg</strong>
+                <span>Turn at 45° sightline; judge final wind</span>
+              </div>
+            </div>
+            <div class="legend-pill">
+              <span class="legend-swatch" style="background:#f43f5e"></span>
+              <div>
+                <strong>Final Approach</strong>
+                <span>Track centerline &amp; 3.0° PAPI glidepath</span>
+              </div>
+            </div>
+            <div class="legend-pill">
+              <span class="legend-swatch" style="background:#94a3b8"></span>
+              <div>
+                <strong>Takeoff / Rollout</strong>
+                <span>Ground roll adjusted for headwind</span>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
+      </div>
 
-        <!-- Leg-by-Leg Timing & Speed Reference Table -->
-        <div class="card table-card">
-          <div class="card-header">
-            <h2>Leg-by-Leg Timing, Speed &amp; Descent Breakdown</h2>
-            <span class="hint-text">Click any leg to jump the airplane there</span>
+      <!-- Training Tips -->
+      <section class="card">
+        <h2 class="section-title">Quick Training Tips</h2>
+        <div class="tips-grid">
+          <div class="tip-box">
+            <strong>Use the 45° Base Sightline</strong>
+            <p>
+              Keep <em>Pilot Cues</em> enabled to see where the threshold falls 45° behind your wing
+              on downwind—your visual trigger to roll onto Base.
+            </p>
           </div>
-          <div class="table-scroll">
-            <table id="legTable">
-              <thead>
-                <tr>
-                  <th>Leg</th>
-                  <th>Duration</th>
-                  <th>Cum. Time</th>
-                  <th>Distance (NM / SM)</th>
-                  <th>Target IAS</th>
-                  <th>Groundspeed</th>
-                  <th>Hdg / Crab</th>
-                  <th>Target VSI</th>
-                  <th>Alt (AGL)</th>
-                  <th>Power &amp; Flaps</th>
-                </tr>
-              </thead>
-              <tbody id="legTableBody"></tbody>
-            </table>
+          <div class="tip-box">
+            <strong>Watch the Yellow Crab Vector</strong>
+            <p>
+              The dashed white line shows your ground track while the solid yellow line shows your
+              actual nose heading. In a strong crosswind, anticipate the turn early so you don't
+              overshoot final.
+            </p>
+          </div>
+          <div class="tip-box">
+            <strong>Practice Both Pattern Entries</strong>
+            <p>
+              Use the top bar to switch between <strong>Full Circuit</strong> and
+              <strong>45° Entry</strong>, and toggle <strong>Left</strong> vs. <strong>Right Traffic</strong>
+              to build comfort with non-standard patterns.
+            </p>
           </div>
         </div>
+      </section>
+      <!-- Companion ATC Simulator -->
+      <section class="companion-card" aria-label="Companion ATC Approach Simulator">
+        <div class="companion-copy">
+          <span class="hero-kicker">Companion Simulator • En-Route to Tower</span>
+          <h2>PHL ATC Approach &amp; Handoff Simulator</h2>
+          <p>
+            Want to see what happens <em>before</em> you enter the airport traffic pattern? Explore
+            our companion simulator visualizing how inbound aircraft approaching
+            <strong>Philadelphia International Airport (KPHL)</strong> transition across ATC
+            regimes—from En-Route Center (<code>ZNY</code> / <code>ZDC</code>) and Class B shelves
+            through PHL TRACON Feeder &amp; Final down to Tower and Ground.
+          </p>
+        </div>
+        <a
+          href="https://aengineerdu.github.io/PHL-Approach-and-Land/"
+          class="cta-btn cta-primary"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          📡 Open PHL ATC Approach Simulator ↗
+        </a>
       </section>
     </main>
 
@@ -317,14 +724,10 @@
     <footer class="site-footer">
       Concept &amp; Direction: <strong>James E. Mitchell</strong> ·
       Kinematics, Layout &amp; Code: Google Antigravity (Gemini Neon (Medium)) ·
+      Educational desktop flight-simulator training aid only ·
       Code: <a href="LICENSE">MIT License (2027)</a> ·
       <a href="credits.html">Credits &amp; Provenance</a>
     </footer>
   </div>
-
-  <script src="aircraft.js"></script>
-  <script src="physics.js"></script>
-  <script src="renderers.js"></script>
-  <script src="app.js"></script>
 </body>
 </html>
