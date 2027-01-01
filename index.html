@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSFS Traffic Pattern &amp; Timing Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Playback Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">✈</div>
+        <div>
+          <h1>Traffic Pattern &amp; Timing Simulator</h1>
+          <p class="subtitle">Plan &amp; Vertical Profile Trainer for Microsoft Flight Simulator</p>
+        </div>
+      </div>
+
+      <div class="quick-selectors">
+        <label class="select-group">
+          <span>Aircraft</span>
+          <select id="aircraftSelect"></select>
+        </label>
+
+        <div class="segmented" role="group" aria-label="Pattern Type">
+          <button type="button" class="seg-btn active" data-mode="circuit">Full Circuit</button>
+          <button type="button" class="seg-btn" data-mode="entry45">45° Entry</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Traffic Direction">
+          <button type="button" class="seg-btn active" data-side="left">Left Traffic</button>
+          <button type="button" class="seg-btn" data-side="right">Right Traffic</button>
+        </div>
+
+        <a href="credits.html" class="nav-credits-link">Credits</a>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Sidebar: Wind, Altitude, Runway & Cue Controls -->
+      <aside class="sidebar">
+        <!-- Wind Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Wind &amp; Relative Direction</h2>
+            <span id="windSummaryBadge" class="badge">Calm</span>
+          </div>
+
+          <div class="wind-compass-wrap">
+            <canvas id="windDial" width="168" height="168" aria-label="Interactive wind direction dial"></canvas>
+            <div class="wind-components">
+              <div class="comp-row">
+                <span class="comp-label">Relative Dir</span>
+                <span id="windRelReadout" class="comp-val">000°</span>
+              </div>
+              <div class="comp-row">
+                <span class="comp-label">From (Mag)</span>
+                <span id="windMagReadout" class="comp-val">360° / 0 kt</span>
+              </div>
+              <div class="comp-row">
+                <span class="comp-label">Head / Tail</span>
+                <span id="windHeadReadout" class="comp-val">0 kt</span>
+              </div>
+              <div class="comp-row">
+                <span class="comp-label">Crosswind</span>
+                <span id="windCrossReadout" class="comp-val">0 kt</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <label for="windDirSlider">
+              <span>Wind Direction (Rel. to RWY)</span>
+              <strong id="windDirVal">0°</strong>
+            </label>
+            <input id="windDirSlider" type="range" min="0" max="355" step="5" value="0" />
+          </div>
+
+          <div class="control-row">
+            <label for="windSpeedSlider">
+              <span>Wind Speed</span>
+              <strong id="windSpeedVal">0 kt</strong>
+            </label>
+            <input id="windSpeedSlider" type="range" min="0" max="25" step="1" value="0" />
+          </div>
+
+          <div class="preset-grid">
+            <button type="button" class="preset-btn" data-wdir="0" data-wspd="0">Calm</button>
+            <button type="button" class="preset-btn" data-wdir="0" data-wspd="12">12kt Head</button>
+            <button type="button" class="preset-btn" data-wdir="30" data-wspd="12">Qtr Right</button>
+            <button type="button" class="preset-btn" data-wdir="90" data-wspd="10">10kt R X-Wind</button>
+            <button type="button" class="preset-btn" data-wdir="270" data-wspd="10">10kt L X-Wind</button>
+            <button type="button" class="preset-btn" data-wdir="180" data-wspd="10">10kt Tail</button>
+          </div>
+        </section>
+
+        <!-- Altitude & Airport Geometry Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Airport &amp; Pattern Geometry</h2>
+          </div>
+
+          <div class="control-row">
+            <label for="tpaSlider">
+              <span>Pattern Altitude (AGL)</span>
+              <strong id="tpaVal">1,000 ft</strong>
+            </label>
+            <input id="tpaSlider" type="range" min="600" max="1500" step="100" value="1000" />
+          </div>
+
+          <div class="control-row">
+            <label for="fieldElevSlider">
+              <span>Field Elevation (MSL)</span>
+              <strong id="fieldElevVal">500 ft</strong>
+            </label>
+            <input id="fieldElevSlider" type="range" min="0" max="7000" step="250" value="500" />
+          </div>
+
+          <div class="control-row">
+            <label for="widthSlider">
+              <span>Downwind Distance</span>
+              <strong id="widthVal">0.75 NM (0.86 SM)</strong>
+            </label>
+            <input id="widthSlider" type="range" min="0.50" max="1.50" step="0.05" value="0.75" />
+          </div>
+
+          <div class="control-row">
+            <label for="rwyLenSlider">
+              <span>Runway Length</span>
+              <strong id="rwyLenVal">4,000 ft</strong>
+            </label>
+            <input id="rwyLenSlider" type="range" min="2500" max="8000" step="500" value="4000" />
+          </div>
+
+          <div class="control-row">
+            <label for="rwyNumSlider">
+              <span>Runway Heading</span>
+              <strong id="rwyNumVal">RWY 36 (360°)</strong>
+            </label>
+            <input id="rwyNumSlider" type="range" min="1" max="36" step="1" value="36" />
+          </div>
+        </section>
+
+        <!-- Visual Cues Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Visual Reference Cues</h2>
+          </div>
+          <label class="toggle-item">
+            <input type="checkbox" id="toggleRings" checked />
+            <span>Distance Rings from Runway Center (NM &amp; SM)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="toggleCues" checked />
+            <span>Pilot Cues (Abeam Numbers, 45° Base Sightline)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="toggleCrab" checked />
+            <span>Show Heading / Crab Angle Vector</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="toggleLegBadges" checked />
+            <span>Show Leg Time Badges on Map</span>
+          </label>
+        </section>
+      </aside>
+
+      <!-- Right Main Stage -->
+      <section class="stage">
+        <!-- Live Pilot Callout & Playback Strip -->
+        <div class="playback-bar card">
+          <div class="playback-controls">
+            <button type="button" id="playPauseBtn" class="btn-primary">▶ Play</button>
+            <button type="button" id="resetBtn" class="btn-secondary">↺ Reset</button>
+            <div class="speed-group" role="group" aria-label="Simulation Speed">
+              <button type="button" class="speed-btn active" data-speed="1">1×</button>
+              <button type="button" class="speed-btn" data-speed="2">2×</button>
+              <button type="button" class="speed-btn" data-speed="4">4×</button>
+              <button type="button" class="speed-btn" data-speed="8">8×</button>
+            </div>
+          </div>
+
+          <div class="scrubber-wrap">
+            <input id="timeScrubber" type="range" min="0" max="100" step="0.1" value="0" />
+            <div class="scrubber-meta">
+              <span id="elapsedLabel">0:00</span>
+              <span id="currentLegTimerBadge" class="leg-timer-pill">Ready</span>
+              <span id="totalTimeLabel">0:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cockpit Callout Banner -->
+        <div class="callout-banner card" id="calloutBanner">
+          <div class="callout-left">
+            <span class="callout-leg-dot" id="calloutDot"></span>
+            <div>
+              <div class="callout-title-row">
+                <strong id="calloutLegName">Takeoff Roll</strong>
+                <span id="calloutCountdown" class="countdown-tag">0s remaining on leg</span>
+              </div>
+              <p id="calloutInstruction" class="callout-text">Apply full power, track centerline, rotate at 55 KIAS.</p>
+            </div>
+          </div>
+          <div class="callout-config">
+            <div class="cfg-pill"><span>Power</span><strong id="cfgPower">Full</strong></div>
+            <div class="cfg-pill"><span>Flaps</span><strong id="cfgFlaps">0°</strong></div>
+            <div class="cfg-pill"><span>Target IAS</span><strong id="cfgIas">55 kt</strong></div>
+            <div class="cfg-pill"><span>Target VSI</span><strong id="cfgVsi">0 fpm</strong></div>
+          </div>
+        </div>
+
+        <!-- Telemetry Strip -->
+        <div class="telemetry-grid">
+          <div class="tele-card">
+            <span class="tele-label">Indicated / Ground Spd</span>
+            <strong id="teleSpeed">0 / 0 kt</strong>
+          </div>
+          <div class="tele-card">
+            <span class="tele-label">Altitude (AGL / MSL)</span>
+            <strong id="teleAlt">0 / 500 ft</strong>
+          </div>
+          <div class="tele-card">
+            <span class="tele-label">Vertical Speed (VSI)</span>
+            <strong id="teleVsi">0 fpm</strong>
+          </div>
+          <div class="tele-card">
+            <span class="tele-label">Heading (Crab)</span>
+            <strong id="teleHdg">360° (0°)</strong>
+          </div>
+          <div class="tele-card highlight">
+            <span class="tele-label">Dist. from RWY Center</span>
+            <strong id="teleDistCenter">0.00 NM / 0.00 SM</strong>
+          </div>
+          <div class="tele-card highlight">
+            <span class="tele-label">Offset from Centerline</span>
+            <strong id="teleOffset">0.00 NM / 0.00 SM</strong>
+          </div>
+        </div>
+
+        <!-- Dual View: Plan View + Vertical Profile -->
+        <div class="views-grid">
+          <div class="card view-card">
+            <div class="card-header">
+              <h2>Plan View (Top-Down)</h2>
+              <span class="hint-text">Runway-Up • Distances from RWY Center in NM &amp; SM</span>
+            </div>
+            <div class="canvas-box plan-box">
+              <canvas id="planCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="card view-card">
+            <div class="card-header">
+              <h2>Vertical Profile</h2>
+              <div class="segmented small" role="group" aria-label="Vertical Axis Mode">
+                <button type="button" class="seg-btn active" data-vaxis="distance">vs. Distance</button>
+                <button type="button" class="seg-btn" data-vaxis="time">vs. Time (sec)</button>
+              </div>
+            </div>
+            <div class="canvas-box vertical-box">
+              <canvas id="verticalCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leg-by-Leg Timing & Speed Reference Table -->
+        <div class="card table-card">
+          <div class="card-header">
+            <h2>Leg-by-Leg Timing, Speed &amp; Descent Breakdown</h2>
+            <span class="hint-text">Click any leg to jump the airplane there</span>
+          </div>
+          <div class="table-scroll">
+            <table id="legTable">
+              <thead>
+                <tr>
+                  <th>Leg</th>
+                  <th>Duration</th>
+                  <th>Distance (NM / SM)</th>
+                  <th>Target IAS</th>
+                  <th>Groundspeed</th>
+                  <th>Hdg / Crab</th>
+                  <th>Target VSI</th>
+                  <th>Alt (AGL)</th>
+                  <th>Power &amp; Flaps</th>
+                </tr>
+              </thead>
+              <tbody id="legTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Compact Site-Wide Attribution Footer -->
+    <footer class="site-footer">
+      Concept &amp; Direction: <strong>James E. Mitchell</strong> ·
+      Kinematics, Layout &amp; Code: Google Antigravity (Gemini Neon (Medium)) ·
+      Code: <a href="LICENSE">MIT License (2027)</a> ·
+      <a href="credits.html">Credits &amp; Provenance</a>
+    </footer>
+  </div>
+
+  <script src="aircraft.js"></script>
+  <script src="physics.js"></script>
+  <script src="renderers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

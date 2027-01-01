@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credits &amp; Provenance — MSFS Traffic Pattern &amp; Timing Simulator</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .doc-nav {
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .doc-nav-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .doc-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .doc-brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .nav-links a.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: #bae6fd;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    section {
+      margin-bottom: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .role-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .role-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .role-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .role-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .info-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer strong {
+      color: var(--text);
+    }
+
+    @media print {
+      .doc-nav {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="doc-nav" aria-label="Primary">
+    <div class="doc-nav-inner">
+      <a class="doc-brand" href="index.html">
+        <span class="doc-brand-icon" aria-hidden="true">✈</span>
+        <span>MSFS Traffic Pattern &amp; Timing Simulator</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Simulator</a>
+        <a href="credits.html" class="active">Credits &amp; Provenance</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <h1>Credits &amp; Provenance</h1>
+    <p class="lead">
+      Transparent attribution separating human authorship and legal copyright from
+      AI platform and model implementation.
+    </p>
+
+    <section>
+      <h2>Project Roles &amp; Human–AI Division of Labor</h2>
+      <div class="role-grid">
+        <div class="role-card">
+          <span class="role-tag">Human Author &amp; Copyright Holder</span>
+          <h3>James E. Mitchell</h3>
+          <p>
+            <strong>Concept &amp; Creative Direction:</strong> Defined the educational
+            goals for Microsoft Flight Simulator traffic pattern timing, aircraft
+            comparison, dual plan/vertical visualization, NM/SM distance cues, and
+            wind-effect training workflow.
+          </p>
+        </div>
+
+        <div class="role-card">
+          <span class="role-tag">AI Platform &amp; Model</span>
+          <h3>Google Antigravity (Gemini Neon (Medium))</h3>
+          <p>
+            <strong>Kinematics, Layout, UI Design &amp; Coding:</strong> Implemented
+            the wind-triangle and density-altitude timing model, aircraft POH profiles,
+            dual high-DPI Canvas renderers, interactive wind compass dial, playback
+            engine, and documentation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Open-Source License &amp; Copyright</h2>
+      <p>
+        This project is released under the <a href="LICENSE">MIT License</a>.
+        Copyright &copy; 2027 <strong>James E. Mitchell</strong>.
+      </p>
+      <div class="info-box">
+        <strong>Why only the human author appears in <code>LICENSE</code>:</strong>
+        AI systems and models are tools, not legal persons, and cannot hold
+        copyright or act as legal licensors. Accordingly, <code>LICENSE</code> lists
+        only the human copyright holder, while Google Antigravity and the specific
+        model used are transparently credited here and in <code>README.md</code>.
+      </div>
+    </section>
+
+    <section>
+      <h2>Third-Party Open-Source Libraries</h2>
+      <p>
+        This simulator is built with zero external runtime dependencies—pure
+        HTML5, CSS3, Canvas 2D, and vanilla JavaScript—so it runs directly in any
+        modern browser or static host (such as GitHub Pages) without a build step.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Library / Dependency</th>
+            <th>Version</th>
+            <th>Role</th>
+            <th>License</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><em>None (Zero Dependencies)</em></td>
+            <td>—</td>
+            <td>All geometry, wind math, rendering, and UI controls are native browser APIs.</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Model Assumptions, Limits &amp; Aviation Disclaimer</h2>
+      <p>
+        This application is an educational training aid designed for desktop flight
+        simulation (such as Microsoft Flight Simulator). It is <strong>not</strong>
+        certified for real-world flight planning, navigation, or operational use.
+      </p>
+      <ul>
+        <li>
+          <strong>Traffic Pattern Geometry:</strong> Follows standard FAA
+          <em>Airplane Flying Handbook</em> rectangular traffic pattern conventions
+          (turn crosswind within 300 ft of TPA past the departure end, descend abeam
+          the approach threshold, turn base at the 45° sightline from the threshold).
+        </li>
+        <li>
+          <strong>Wind &amp; Density Altitude:</strong> Uses standard wind-triangle
+          trigonometry for groundspeed and crab angle, an approximate 2% TAS increase
+          per 1,000 ft MSL, and an approximate climb-rate derating with field elevation.
+        </li>
+        <li>
+          <strong>Turn Transitions:</strong> Legs are modeled as crisp corner-to-corner
+          segments so exact leg distances and durations (in seconds) are easy to
+          measure and drill; real turns introduce brief bank-angle transition arcs.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Contact &amp; Acknowledgments</h2>
+      <p>
+        <strong>Author:</strong> James E. Mitchell (<a href="mailto:aengineerdu@gmail.com">aengineerdu@gmail.com</a>)<br />
+        <strong>Repository Status:</strong> Prepared for GitHub / GitHub Pages publication.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    Concept &amp; Direction: <strong>James E. Mitchell</strong> ·
+    Kinematics, Layout &amp; Code: Google Antigravity (Gemini Neon (Medium)) ·
+    Code: <a href="LICENSE">MIT License (2027)</a> ·
+    <a href="index.html">Back to Simulator</a>
+  </footer>
+</body>
+</html>
