@@ -533,6 +533,91 @@
       cumDistNm = leg.dEndNm;
     }
 
+    // ---------------------------------------------------------
+    // STEP 5: Smooth Altitude & VSI Profile (Realistic Pitch Inertia)
+    // ---------------------------------------------------------
+    // Sample raw piecewise altitude at 0.5s intervals, then apply
+    // two-pass moving average so climb-out, TPA level-off, descent
+    // initiation, and landing flare transition smoothly over ~7-9s.
+    const dtGrid = 0.5;
+    const nGrid = Math.max(4, Math.ceil(cumTime / dtGrid) + 1);
+    const rawAlts = new Float64Array(nGrid);
+
+    const takeoffLeg = legs.find((l) => l.key === 'takeoff');
+    const finalLegForSmooth = legs.find((l) => l.key === 'final');
+    const tLiftoff = takeoffLeg ? takeoffLeg.tEnd : -1;
+    const tTouchdown = finalLegForSmooth ? finalLegForSmooth.tEnd : cumTime;
+
+    function evalRawAlt(tSec) {
+      let lg = legs[legs.length - 1];
+      for (let i = 0; i < legs.length; i++) {
+        if (tSec <= legs[i].tEnd || i === legs.length - 1) {
+          lg = legs[i];
+          break;
+        }
+      }
+      const f = lg.durationSec > 0 ? clamp((tSec - lg.tStart) / lg.durationSec, 0, 1) : 1;
+      if (lg.levelAtFrac > 0 && lg.levelAtFrac < 1) {
+        if (f <= lg.levelAtFrac) return lg.alt0 + (lg.alt1 - lg.alt0) * (f / lg.levelAtFrac);
+        return lg.alt1;
+      }
+      return lg.alt0 + (lg.alt1 - lg.alt0) * f;
+    }
+
+    for (let k = 0; k < nGrid; k++) {
+      rawAlts[k] = evalRawAlt(Math.min(cumTime, k * dtGrid));
+    }
+
+    function smoothPass(src, halfWin) {
+      const dst = new Float64Array(src.length);
+      for (let k = 0; k < src.length; k++) {
+        const t = k * dtGrid;
+        // Keep ground roll strictly at 0 ft AGL
+        if (tLiftoff > 0 && t <= tLiftoff) {
+          dst[k] = 0;
+          continue;
+        }
+        if (t >= tTouchdown) {
+          dst[k] = 0;
+          continue;
+        }
+        let sum = 0;
+        let cnt = 0;
+        const lo = Math.max(0, k - halfWin);
+        const hi = Math.min(src.length - 1, k + halfWin);
+        for (let j = lo; j <= hi; j++) {
+          sum += src[j];
+          cnt++;
+        }
+        dst[k] = cnt > 0 ? sum / cnt : src[k];
+      }
+      return dst;
+    }
+
+    // Two passes with halfWin = 7 (3.5s) gives ~7-9s smooth pitch-rate transitions
+    const smoothAlts = smoothPass(smoothPass(rawAlts, 7), 7);
+
+    // Pin liftoff & touchdown cleanly to 0 ft and ease first/last 2.5s
+    for (let k = 0; k < nGrid; k++) {
+      const t = k * dtGrid;
+      if (tLiftoff > 0 && t > tLiftoff && t < tLiftoff + 3.0) {
+        const u = (t - tLiftoff) / 3.0;
+        smoothAlts[k] *= u * u * (3 - 2 * u);
+      }
+      if (t < tTouchdown && t > tTouchdown - 3.0) {
+        const u = (tTouchdown - t) / 3.0;
+        smoothAlts[k] *= u * u * (3 - 2 * u);
+      }
+    }
+
+    const smoothVsi = new Float64Array(nGrid);
+    for (let k = 0; k < nGrid; k++) {
+      const kPrev = Math.max(0, k - 1);
+      const kNext = Math.min(nGrid - 1, k + 1);
+      const dt = (kNext - kPrev) * dtGrid;
+      smoothVsi[k] = dt > 0 ? ((smoothAlts[kNext] - smoothAlts[kPrev]) / dt) * 60 : 0;
+    }
+
     // Overall pattern bounding dimensions
     const patternTopY = mode === 'circuit' ? yCrosswind : Math.max(yDer, yCrosswind);
     const patternLengthNm = patternTopY - yBase;
@@ -544,6 +629,11 @@
       totalTimeSec: cumTime,
       totalDistNm: cumDistNm,
       totalDistSm: cumDistNm * SM_PER_NM,
+      altProfile: {
+        dtGrid,
+        alts: smoothAlts,
+        vsis: smoothVsi
+      },
       geometry: {
         s,
         widthNm,
@@ -588,18 +678,20 @@
     const legRemaining = Math.max(0, leg.tEnd - t);
     const frac = leg.durationSec > 0 ? clamp(legElapsed / leg.durationSec, 0, 1) : 1;
 
-    // Altitude interpolation (handles climb level-off cleanly)
+    // Smooth altitude & VSI interpolation from the filtered profile
     let altAgl;
-    let instantVsi = leg.vsiFpm;
-    if (leg.levelAtFrac > 0 && leg.levelAtFrac < 1) {
-      if (frac <= leg.levelAtFrac) {
-        altAgl = leg.alt0 + (leg.alt1 - leg.alt0) * (frac / leg.levelAtFrac);
-      } else {
-        altAgl = leg.alt1;
-        instantVsi = 0;
-      }
+    let instantVsi;
+    if (pattern.altProfile) {
+      const { dtGrid, alts, vsis } = pattern.altProfile;
+      const idxF = clamp(t / dtGrid, 0, alts.length - 1);
+      const i0 = Math.floor(idxF);
+      const i1 = Math.min(alts.length - 1, i0 + 1);
+      const w = idxF - i0;
+      altAgl = alts[i0] + (alts[i1] - alts[i0]) * w;
+      instantVsi = vsis[i0] + (vsis[i1] - vsis[i0]) * w;
     } else {
       altAgl = leg.alt0 + (leg.alt1 - leg.alt0) * frac;
+      instantVsi = leg.vsiFpm;
     }
 
     const altMsl = params.fieldElevFt + altAgl;

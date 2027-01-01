@@ -23,41 +23,150 @@
     return `${m}:${String(r).padStart(2, '0')}`;
   }
 
-  // Draw airplane silhouette centered at (0,0), pointing UP (-Y on canvas)
-  function drawAirplaneIcon(ctx, px, py, headingRelDeg, color) {
+  // Draw aircraft-specific top-down silhouette centered at (0,0), pointing UP (-Y on canvas)
+  function drawAirplaneIcon(ctx, px, py, headingRelDeg, color, aircraftId) {
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate((headingRelDeg * Math.PI) / 180);
 
-    // Subtle glow
     ctx.shadowColor = color;
-    ctx.shadowBlur = 10;
-
+    ctx.shadowBlur = 11;
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.25;
 
-    ctx.beginPath();
-    // Fuselage & wings
-    ctx.moveTo(0, -13);
-    ctx.lineTo(2.4, -4);
-    ctx.lineTo(13, 1.5);
-    ctx.lineTo(13, 4.5);
-    ctx.lineTo(2.4, 2.5);
-    ctx.lineTo(2.0, 9.5);
-    ctx.lineTo(6.2, 12.2);
-    ctx.lineTo(6.2, 14);
-    ctx.lineTo(0, 12.3);
-    ctx.lineTo(-6.2, 14);
-    ctx.lineTo(-6.2, 12.2);
-    ctx.lineTo(-2.0, 9.5);
-    ctx.lineTo(-2.4, 2.5);
-    ctx.lineTo(-13, 4.5);
-    ctx.lineTo(-13, 1.5);
-    ctx.lineTo(-2.4, -4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    if (aircraftId === 'b738') {
+      // Boeing 737-800: Long fuselage, swept wings with winglets, twin underwing engines, swept tail
+      ctx.scale(1.28, 1.28);
+
+      // Twin engine nacelles (underwing, forward of leading edge)
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.roundRect(-7.2, -5.8, 2.6, 5.2, 1.1);
+      ctx.roundRect(4.6, -5.8, 2.6, 5.2, 1.1);
+      ctx.fill();
+      ctx.stroke();
+
+      // Main fuselage, swept wings & swept tailplane
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(0, -15.5);            // Radome nose
+      ctx.quadraticCurveTo(2.1, -13, 2.1, -9);
+      ctx.lineTo(2.1, -4.5);           // Right wing root LE
+      ctx.lineTo(14.5, 3.2);           // Right wingtip LE (swept back)
+      ctx.lineTo(14.8, 5.2);           // Blended winglet tip
+      ctx.lineTo(13.2, 5.4);           // Right wingtip TE
+      ctx.lineTo(2.1, 1.4);            // Right wing root TE
+      ctx.lineTo(1.8, 10.2);           // Tailcone to right stab
+      ctx.lineTo(6.8, 13.6);           // Right stab tip LE
+      ctx.lineTo(6.8, 15.1);           // Right stab tip TE
+      ctx.lineTo(1.1, 13.5);
+      ctx.lineTo(0, 15.2);             // APU tailcone
+      ctx.lineTo(-1.1, 13.5);
+      ctx.lineTo(-6.8, 15.1);          // Left stab tip TE
+      ctx.lineTo(-6.8, 13.6);          // Left stab tip LE
+      ctx.lineTo(-1.8, 10.2);
+      ctx.lineTo(-2.1, 1.4);           // Left wing root TE
+      ctx.lineTo(-13.2, 5.4);          // Left wingtip TE
+      ctx.lineTo(-14.8, 5.2);          // Left winglet tip
+      ctx.lineTo(-14.5, 3.2);          // Left wingtip LE
+      ctx.lineTo(-2.1, -4.5);          // Left wing root LE
+      ctx.lineTo(-2.1, -9);
+      ctx.quadraticCurveTo(-2.1, -13, 0, -15.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Subtle cockpit windscreen accent
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(-1.3, -12.2);
+      ctx.lineTo(0, -13.1);
+      ctx.lineTo(1.3, -12.2);
+      ctx.lineTo(1.0, -11.4);
+      ctx.lineTo(0, -12.0);
+      ctx.lineTo(-1.0, -11.4);
+      ctx.closePath();
+      ctx.fill();
+    } else if (aircraftId === 'g36') {
+      // Beechcraft Bonanza G36: Sleek long nose, tapered low wing, straight tail
+      ctx.scale(1.15, 1.15);
+      ctx.beginPath();
+      ctx.moveTo(0, -14.2);            // Long spinner & cowling
+      ctx.lineTo(1.9, -9.5);
+      ctx.lineTo(2.2, -3.5);           // Wing root LE
+      ctx.lineTo(13.2, -0.5);          // Tapered wingtip LE
+      ctx.lineTo(13.2, 2.2);           // Wingtip TE
+      ctx.lineTo(2.2, 3.0);            // Wing root TE
+      ctx.lineTo(1.5, 10.0);
+      ctx.lineTo(5.8, 11.4);           // Tapered horiz stab
+      ctx.lineTo(5.8, 13.0);
+      ctx.lineTo(0, 12.6);
+      ctx.lineTo(-5.8, 13.0);
+      ctx.lineTo(-5.8, 11.4);
+      ctx.lineTo(-1.5, 10.0);
+      ctx.lineTo(-2.2, 3.0);
+      ctx.lineTo(-13.2, 2.2);
+      ctx.lineTo(-13.2, -0.5);
+      ctx.lineTo(-2.2, -3.5);
+      ctx.lineTo(-1.9, -9.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (aircraftId === 'sr22') {
+      // Cirrus SR22: Wide sculpted cabin, cuffed/stepped modern wing with swept tips
+      ctx.scale(1.15, 1.15);
+      ctx.beginPath();
+      ctx.moveTo(0, -13.5);
+      ctx.quadraticCurveTo(2.5, -10.5, 2.6, -4.0);
+      ctx.lineTo(8.0, -2.5);           // Inner wing LE
+      ctx.lineTo(8.4, -3.1);           // Characteristic Cirrus cuffed step
+      ctx.lineTo(13.6, -0.8);          // Outer wingtip LE
+      ctx.lineTo(14.0, 2.2);           // Swept wingtip TE
+      ctx.lineTo(2.5, 2.8);            // Wing root TE
+      ctx.lineTo(1.6, 10.2);
+      ctx.lineTo(5.6, 11.6);
+      ctx.lineTo(5.4, 13.2);
+      ctx.lineTo(0, 12.5);
+      ctx.lineTo(-5.4, 13.2);
+      ctx.lineTo(-5.6, 11.6);
+      ctx.lineTo(-1.6, 10.2);
+      ctx.lineTo(-2.5, 2.8);
+      ctx.lineTo(-14.0, 2.2);
+      ctx.lineTo(-13.6, -0.8);
+      ctx.lineTo(-8.4, -3.1);
+      ctx.lineTo(-8.0, -2.5);
+      ctx.lineTo(-2.6, -4.0);
+      ctx.quadraticCurveTo(-2.5, -10.5, 0, -13.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // Cessna 172 Skyhawk: Classic rectangular high-wing trainer silhouette
+      ctx.scale(1.12, 1.12);
+      ctx.beginPath();
+      ctx.moveTo(0, -12.8);            // Nose spinner
+      ctx.lineTo(2.0, -9.2);
+      ctx.lineTo(2.2, -3.2);           // Straight wing LE
+      ctx.lineTo(13.6, -2.6);          // Rectangular wingtip LE
+      ctx.lineTo(13.6, 1.6);           // Rectangular wingtip TE
+      ctx.lineTo(2.2, 1.8);            // Straight wing TE
+      ctx.lineTo(1.5, 9.6);
+      ctx.lineTo(5.8, 10.4);           // Straight rectangular tailplane
+      ctx.lineTo(5.8, 12.6);
+      ctx.lineTo(0, 12.0);
+      ctx.lineTo(-5.8, 12.6);
+      ctx.lineTo(-5.8, 10.4);
+      ctx.lineTo(-1.5, 9.6);
+      ctx.lineTo(-2.2, 1.8);
+      ctx.lineTo(-13.6, 1.6);
+      ctx.lineTo(-13.6, -2.6);
+      ctx.lineTo(-2.2, -3.2);
+      ctx.lineTo(-2.0, -9.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
 
     ctx.restore();
   }
@@ -87,13 +196,13 @@
       maxY = Math.max(maxY, leg.y0, leg.y1);
     }
 
-    const padNm = 0.35;
+    const padNm = Math.max(0.42, geometry.widthNm * 0.42);
     minX -= padNm; maxX += padNm;
     minY -= padNm; maxY += padNm;
 
     const spanX = maxX - minX;
     const spanY = maxY - minY;
-    const marginPx = 36;
+    const marginPx = 44;
     const scale = Math.min((w - marginPx * 2) / spanX, (h - marginPx * 2) / spanY);
 
     const midX = (minX + maxX) * 0.5;
@@ -122,20 +231,22 @@
         ctx.setLineDash(rNm % 1 === 0 ? [5, 5] : [3, 6]);
         ctx.stroke();
 
-        // Dual-unit label at top-right of ring
-        const ang = -Math.PI * 0.22;
+        // Dual-unit label placed on open side away from top HUD cards
+        const ang = geometry.s < 0 ? Math.PI * 0.22 : Math.PI * 0.78;
         const lx = cx + Math.cos(ang) * rPx;
         const ly = cy + Math.sin(ang) * rPx;
         const label = `${rNm.toFixed(1)} NM / ${(rNm * SM_PER_NM).toFixed(2)} SM`;
         ctx.setLineDash([]);
         ctx.font = '600 10px ui-monospace, Menlo, monospace';
         const tw = ctx.measureText(label).width;
-        ctx.fillStyle = 'rgba(8, 13, 24, 0.85)';
-        ctx.fillRect(lx - tw * 0.5 - 4, ly - 7, tw + 8, 14);
-        ctx.fillStyle = rNm % 1 === 0 ? '#7dd3fc' : '#94a3b8';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(label, lx, ly);
+        if (lx - tw * 0.5 > 8 && lx + tw * 0.5 < w - 8 && ly > 72 && ly < h - 22) {
+          ctx.fillStyle = 'rgba(8, 13, 24, 0.88)';
+          ctx.fillRect(lx - tw * 0.5 - 4, ly - 7, tw + 8, 14);
+          ctx.fillStyle = rNm % 1 === 0 ? '#7dd3fc' : '#94a3b8';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, lx, ly);
+        }
       }
       ctx.restore();
     }
@@ -224,8 +335,8 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(wLabel, wMx, wBarY);
 
-      // 4. Overall Pattern Length dimension bar (opposite side of runway)
-      const lBarX = Math.max(18, Math.min(w - 18, cx - s * Math.max(36, Math.min(68, geometry.widthNm * scale * 0.45))));
+      // 4. Overall Pattern Length dimension bar (cleanly offset on opposite side of runway)
+      const lBarX = Math.max(66, Math.min(w - 66, cx - s * Math.max(76, Math.min(110, geometry.widthNm * scale * 0.55))));
       const lTopY = toPy(geometry.patternTopY);
       const lBotY = toPy(geometry.yBase);
       ctx.strokeStyle = 'rgba(125, 211, 252, 0.5)';
@@ -256,8 +367,8 @@
     // Draw Runway (to scale!)
     const rwyTopY = toPy(geometry.yDer);
     const rwyBotY = toPy(geometry.yThr);
-    const rwyH = Math.max(24, rwyBotY - rwyTopY);
-    const rwyW = 14;
+    const rwyH = Math.max(28, rwyBotY - rwyTopY);
+    const rwyW = 18;
 
     ctx.save();
     // Asphalt
@@ -345,8 +456,8 @@
           const midAng = tr.startAngleMath + tr.sweepMath * 0.5;
           const mx = toPx(tr.cx + Math.cos(midAng) * tr.radiusNm);
           const my = toPy(tr.cy + Math.sin(midAng) * tr.radiusNm);
-          const ox = Math.cos(midAng) * 18;
-          const oy = -Math.sin(midAng) * 18;
+          const ox = Math.cos(midAng) * 24;
+          const oy = -Math.sin(midAng) * 24;
           const text = options.showCumTime
             ? `↻ ${Math.round(leg.durationSec)}s (${formatMinSec(leg.tEnd)})`
             : `↻ ${Math.round(leg.durationSec)}s`;
@@ -477,7 +588,7 @@
       ctx.restore();
     }
 
-    drawAirplaneIcon(ctx, acPx, acPy, sample.hdgRelDeg, sample.leg.color);
+    drawAirplaneIcon(ctx, acPx, acPy, sample.hdgRelDeg, sample.leg.color, params.aircraft.id);
 
     // Live Cumulative Time Clock Badge next to the Aircraft (when toggled on)
     if (options.showCumTime) {
@@ -713,7 +824,7 @@
       ctx.fillText('3.0° Ref', xToPx(finStartVal) - 4, altToPy(Math.min(maxAltAgl, gs3AltAtStart)) + 4);
     }
 
-    // Draw Altitude Profile Curve (per leg with level-off support)
+    // Draw Smoothed Altitude Profile Curve (per leg using filtered profile!)
     for (let i = 0; i < legs.length; i++) {
       const leg = legs[i];
       const v0 = axisMode === 'distance' ? leg.dStartNm : leg.tStart;
@@ -725,12 +836,27 @@
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.moveTo(xToPx(v0), altToPy(leg.alt0));
-      if (leg.levelAtFrac > 0 && leg.levelAtFrac < 1) {
-        const vm = v0 + (v1 - v0) * leg.levelAtFrac;
-        ctx.lineTo(xToPx(vm), altToPy(leg.alt1));
+
+      if (pattern.altProfile) {
+        const { dtGrid, alts } = pattern.altProfile;
+        const steps = Math.max(6, Math.ceil(leg.durationSec / 1.0));
+        for (let k = 0; k <= steps; k++) {
+          const f = k / steps;
+          const tSample = leg.tStart + leg.durationSec * f;
+          const idxF = Math.max(0, Math.min(alts.length - 1, tSample / dtGrid));
+          const i0 = Math.floor(idxF);
+          const i1 = Math.min(alts.length - 1, i0 + 1);
+          const alt = alts[i0] + (alts[i1] - alts[i0]) * (idxF - i0);
+          const xVal = v0 + (v1 - v0) * f;
+          const px = xToPx(xVal);
+          const py = altToPy(alt);
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+      } else {
+        ctx.moveTo(xToPx(v0), altToPy(leg.alt0));
+        ctx.lineTo(xToPx(v1), altToPy(leg.alt1));
       }
-      ctx.lineTo(xToPx(v1), altToPy(leg.alt1));
       ctx.stroke();
     }
 
