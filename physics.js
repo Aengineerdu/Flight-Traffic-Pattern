@@ -228,7 +228,8 @@
       canTurnAfter: false
     });
 
-    const rolloutDistNm = Math.min(0.18, Math.max(0.08, yDer - yTdz - 0.04));
+    const rolloutTargetNm = (aircraft.rolloutFt || 1000) / FT_PER_NM;
+    const rolloutDistNm = Math.min(rolloutTargetNm, Math.max(0.08, yDer - yTdz - 0.04));
     const avgRolloutGs = Math.max(18, (aircraft.finalKias - rwyHeadwindKt) * 0.45);
     rawLegs.push({
       key: 'rollout',
@@ -532,6 +533,11 @@
       cumDistNm = leg.dEndNm;
     }
 
+    // Overall pattern bounding dimensions
+    const patternTopY = mode === 'circuit' ? yCrosswind : Math.max(yDer, yCrosswind);
+    const patternLengthNm = patternTopY - yBase;
+    const patternWidthNm = widthNm;
+
     return {
       params,
       legs,
@@ -546,7 +552,12 @@
         yDer,
         yTdz,
         yCrosswind,
-        yBase
+        yBase,
+        patternTopY,
+        patternLengthNm,
+        patternLengthSm: patternLengthNm * SM_PER_NM,
+        patternWidthNm,
+        patternWidthSm: patternWidthNm * SM_PER_NM
       },
       wind: {
         wx,

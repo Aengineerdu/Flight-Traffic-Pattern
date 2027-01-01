@@ -21,6 +21,7 @@
     showCues: true,
     showCrab: true,
     showLegBadges: true,
+    showCumTime: true,
     playing: false,
     speedMult: 1,
     currentTimeSec: 0,
@@ -58,6 +59,7 @@
     toggleCues: document.getElementById('toggleCues'),
     toggleCrab: document.getElementById('toggleCrab'),
     toggleLegBadges: document.getElementById('toggleLegBadges'),
+    toggleCumTime: document.getElementById('toggleCumTime'),
     playPauseBtn: document.getElementById('playPauseBtn'),
     resetBtn: document.getElementById('resetBtn'),
     timeScrubber: document.getElementById('timeScrubber'),
@@ -124,10 +126,12 @@
     el.windSpeedSlider.value = state.windSpeedKt;
     el.windSpeedVal.textContent = `${state.windSpeedKt} kt`;
 
+    el.tpaSlider.value = state.tpaAgl;
     el.tpaVal.textContent = `${state.tpaAgl.toLocaleString()} ft`;
     el.fieldElevVal.textContent = `${state.fieldElevFt.toLocaleString()} ft`;
     el.widthSlider.value = state.widthNm.toFixed(2);
     el.widthVal.textContent = `${state.widthNm.toFixed(2)} NM (${(state.widthNm * SM_PER_NM).toFixed(2)} SM)`;
+    el.rwyLenSlider.value = state.rwyLenFt;
     el.rwyLenVal.textContent = `${state.rwyLenFt.toLocaleString()} ft`;
     el.rwyNumVal.textContent = `RWY ${String(state.rwyNum).padStart(2, '0')} (${formatHdg(state.rwyNum * 10)})`;
     el.bankAngleVal.textContent = `${state.bankAngleDeg}°`;
@@ -206,6 +210,7 @@
           </div>
         </td>
         <td class="dur-strong">${Math.round(leg.durationSec)} s</td>
+        <td>${formatMinSec(leg.tEnd)} (${Math.round(leg.tEnd)}s)</td>
         <td>${leg.distNm.toFixed(2)} NM / ${leg.distSm.toFixed(2)} SM</td>
         <td>${leg.iasKt} kt</td>
         <td>${leg.gsKt} kt</td>
@@ -264,9 +269,10 @@
       showRings: state.showRings,
       showCues: state.showCues,
       showCrab: state.showCrab,
-      showLegBadges: state.showLegBadges
+      showLegBadges: state.showLegBadges,
+      showCumTime: state.showCumTime
     });
-    renderVerticalView(el.verticalCanvas, pattern, sample, state.verticalAxis);
+    renderVerticalView(el.verticalCanvas, pattern, sample, state.verticalAxis, state.showCumTime);
   }
 
   function tick(ts) {
@@ -336,6 +342,8 @@
       state.aircraftId = e.target.value;
       const ac = getAircraft();
       state.widthNm = ac.defaultWidthNm;
+      if (ac.defaultTpaAgl) state.tpaAgl = ac.defaultTpaAgl;
+      if (ac.defaultRwyLenFt) state.rwyLenFt = ac.defaultRwyLenFt;
       syncControlLabels();
       recompute(true);
     });
@@ -428,6 +436,7 @@
     el.toggleCues.addEventListener('change', (e) => { state.showCues = e.target.checked; renderFrame(); });
     el.toggleCrab.addEventListener('change', (e) => { state.showCrab = e.target.checked; renderFrame(); });
     el.toggleLegBadges.addEventListener('change', (e) => { state.showLegBadges = e.target.checked; renderFrame(); });
+    el.toggleCumTime.addEventListener('change', (e) => { state.showCumTime = e.target.checked; renderFrame(); });
 
     // Playback
     el.playPauseBtn.addEventListener('click', () => setPlaying(!state.playing));

@@ -5,18 +5,19 @@ An interactive, zero-dependency web simulator for learning airport traffic patte
 ## Key Features
 
 - **Dual Synchronized Views:**
-  - **Plan View (Top-Down, Runway-Up):** Displays the airport runway, PAPI lights, color-coded pattern legs, concentric distance rings from the **center of the runway** in both **Nautical Miles (NM)** and **Statute Miles (SM)**, visual pilot cues (*Abeam the Numbers*, *45° Turn-to-Base sightline*), and an animated aircraft rotated to its actual **wind-crabbed heading**.
+  - **Plan View (Top-Down, Runway-Up):** Displays the airport runway, PAPI lights, color-coded pattern legs with banked turn arcs, concentric distance rings from the **center of the runway** in both **Nautical Miles (NM)** and **Statute Miles (SM)**, overall pattern **Width & Length** dimension lines and summary HUD, visual pilot cues (*Abeam the Numbers*, *45° Turn-to-Base sightline*), optional live cumulative time overlay, and an animated aircraft rotated to its actual **wind-crabbed heading**.
   - **Vertical Profile View:** Toggleable between **Altitude vs. Distance (NM / SM)** and **Altitude vs. Time (seconds)**, with **AGL** on the left axis, **MSL** on the right axis, TPA reference line, crosswind level-off, and a **3.0° PAPI glideslope reference line** on final.
 - **Multiple Aircraft Profiles:**
   - **Cessna 172 Skyhawk (G1000)** (standard trainer baseline)
   - **Beechcraft Bonanza G36** (complex high-performance single)
   - **Cirrus SR22 GTS** (fast modern GA single)
+  - **Boeing 737-800 (NG)** (commercial jetliner pattern with jet TPA, wider downwind, and jet speeds)
 - **Full Wind & Altitude Modeling:**
   - Interactive **Wind Compass Dial**, relative wind direction slider (`0°–355°`), wind speed (`0–25 kt`), and quick presets (`Calm`, `12kt Head`, `Qtr Right`, `10kt R/L X-Wind`, `10kt Tail`).
-  - Automatic headwind/tailwind leg-time adjustments, crosswind crab angles, coordinated banked turn arcs (configurable `15°–30°` bank angle with aerodynamic turn radius and wind-integrated turn time), and density-altitude TAS / climb-rate adjustments across field elevations (`0–7,000 ft MSL`) and pattern altitudes (`600–1,500 ft AGL`).
+  - Automatic headwind/tailwind leg-time adjustments, crosswind crab angles, coordinated banked turn arcs (configurable `15°–30°` bank angle with aerodynamic turn radius and wind-integrated turn time), and density-altitude TAS / climb-rate adjustments across field elevations (`0–7,000 ft MSL`), pattern altitudes (`600–2,000 ft AGL`), downwind widths (`0.50–3.00 NM`), and runway lengths (`2,500–11,000 ft`).
 - **Pattern Modes & Timing Drills:**
   - Toggle **Full Circuit** vs. **45° Downwind Entry** and **Left** vs. **Right Traffic**.
-  - Real-time (`1×`) to `8×` playback, timeline scrubbing, live cockpit callout banner (power, flaps, KIAS, VSI, countdown timer), and a clickable **Leg-by-Leg Timing Breakdown Table** to jump straight to any leg.
+  - Real-time (`1×`) to `8×` playback, timeline scrubbing, live cockpit callout banner (power, flaps, KIAS, VSI, countdown timer), toggleable cumulative time on the simulation canvas, and a clickable **Leg-by-Leg Timing Breakdown Table** with both per-leg duration and cumulative elapsed time.
 
 ## Running Locally
 

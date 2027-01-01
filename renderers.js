@@ -16,6 +16,13 @@
     return { ctx, w, h };
   }
 
+  function formatMinSec(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, '0')}`;
+  }
+
   // Draw airplane silhouette centered at (0,0), pointing UP (-Y on canvas)
   function drawAirplaneIcon(ctx, px, py, headingRelDeg, color) {
     ctx.save();
@@ -100,7 +107,9 @@
 
     // Distance rings from Runway Center (0, 0) in BOTH NM & SM
     if (options.showRings) {
-      const ringsNm = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0];
+      const ringsNm = scale < 75
+        ? [1.0, 2.0, 3.0, 4.0, 5.0]
+        : [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0];
       ctx.save();
       for (const rNm of ringsNm) {
         const rPx = rNm * scale;
@@ -190,26 +199,56 @@
       ctx.textBaseline = 'middle';
       ctx.fillText('45° Base Cue', mx, my);
 
-      // 3. Downwind offset dimension bar
-      const dimY = toPy((geometry.yCrosswind + geometry.yThr) * 0.5);
-      if (Math.abs(dimY - yThrPx) > 22) {
-        ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(cx, dimY);
-        ctx.lineTo(xDw, dimY);
-        ctx.stroke();
-        const offLabel = `${geometry.widthNm.toFixed(2)} NM / ${(geometry.widthNm * SM_PER_NM).toFixed(2)} SM`;
-        ctx.font = '600 10px ui-monospace, Menlo, monospace';
-        const tw = ctx.measureText(offLabel).width;
-        const dmx = (cx + xDw) * 0.5;
-        ctx.fillStyle = 'rgba(8, 13, 24, 0.88)';
-        ctx.fillRect(dmx - tw * 0.5 - 4, dimY - 8, tw + 8, 15);
-        ctx.fillStyle = '#34d399';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(offLabel, dmx, dimY);
-      }
+      // 3. Overall Pattern Width dimension bar (bottom, below Base leg)
+      const wBarY = Math.min(h - 16, toPy(geometry.yBase) + 34);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx, wBarY);
+      ctx.lineTo(xDw, wBarY);
+      // End ticks
+      ctx.moveTo(cx, wBarY - 4);
+      ctx.lineTo(cx, wBarY + 4);
+      ctx.moveTo(xDw, wBarY - 4);
+      ctx.lineTo(xDw, wBarY + 4);
+      ctx.stroke();
+
+      const wLabel = `W: ${geometry.patternWidthNm.toFixed(2)} NM / ${geometry.patternWidthSm.toFixed(2)} SM`;
+      ctx.font = '600 10px ui-monospace, Menlo, monospace';
+      const wTw = ctx.measureText(wLabel).width;
+      const wMx = Math.max(wTw * 0.5 + 10, Math.min(w - wTw * 0.5 - 10, (cx + xDw) * 0.5));
+      ctx.fillStyle = 'rgba(8, 13, 24, 0.9)';
+      ctx.fillRect(wMx - wTw * 0.5 - 4, wBarY - 8, wTw + 8, 15);
+      ctx.fillStyle = '#34d399';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(wLabel, wMx, wBarY);
+
+      // 4. Overall Pattern Length dimension bar (opposite side of runway)
+      const lBarX = Math.max(18, Math.min(w - 18, cx - s * Math.max(36, Math.min(68, geometry.widthNm * scale * 0.45))));
+      const lTopY = toPy(geometry.patternTopY);
+      const lBotY = toPy(geometry.yBase);
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.5)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(lBarX, lTopY);
+      ctx.lineTo(lBarX, lBotY);
+      ctx.moveTo(lBarX - 4, lTopY);
+      ctx.lineTo(lBarX + 4, lTopY);
+      ctx.moveTo(lBarX - 4, lBotY);
+      ctx.lineTo(lBarX + 4, lBotY);
+      ctx.stroke();
+
+      const lLabel = `L: ${geometry.patternLengthNm.toFixed(2)} NM / ${geometry.patternLengthSm.toFixed(2)} SM`;
+      const lTw = ctx.measureText(lLabel).width;
+      const lMy = (lTopY + lBotY) * 0.5;
+      const lBx = Math.max(lTw * 0.5 + 8, Math.min(w - lTw * 0.5 - 8, lBarX));
+      ctx.fillStyle = 'rgba(8, 13, 24, 0.9)';
+      ctx.fillRect(lBx - lTw * 0.5 - 4, lMy - 8, lTw + 8, 15);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lLabel, lBx, lMy);
 
       ctx.restore();
     }
@@ -308,7 +347,9 @@
           const my = toPy(tr.cy + Math.sin(midAng) * tr.radiusNm);
           const ox = Math.cos(midAng) * 18;
           const oy = -Math.sin(midAng) * 18;
-          const text = `↻ ${Math.round(leg.durationSec)}s`;
+          const text = options.showCumTime
+            ? `↻ ${Math.round(leg.durationSec)}s (${formatMinSec(leg.tEnd)})`
+            : `↻ ${Math.round(leg.durationSec)}s`;
 
           ctx.save();
           ctx.font = '700 9.5px ui-monospace, Menlo, monospace';
@@ -366,7 +407,9 @@
       if (options.showLegBadges && leg.key !== 'takeoff' && leg.key !== 'rollout') {
         const bx = (x0 + x1) * 0.5;
         const by = (y0 + y1) * 0.5;
-        const text = `${leg.shortName} • ${Math.round(leg.durationSec)}s`;
+        const text = options.showCumTime
+          ? `${leg.shortName} • ${Math.round(leg.durationSec)}s (${formatMinSec(leg.tEnd)})`
+          : `${leg.shortName} • ${Math.round(leg.durationSec)}s`;
 
         // Offset badge slightly outward so it doesn't sit directly on the line
         let ox = 0, oy = 0;
@@ -436,6 +479,57 @@
 
     drawAirplaneIcon(ctx, acPx, acPy, sample.hdgRelDeg, sample.leg.color);
 
+    // Live Cumulative Time Clock Badge next to the Aircraft (when toggled on)
+    if (options.showCumTime) {
+      const cumText = `T+${formatMinSec(sample.t)} (${Math.round(sample.t)}s)`;
+      ctx.save();
+      ctx.font = '700 10.5px ui-monospace, Menlo, monospace';
+      const cTw = ctx.measureText(cumText).width;
+      const cBx = Math.max(8, Math.min(w - cTw - 18, acPx + 16));
+      const cBy = Math.max(8, Math.min(h - 24, acPy - 18));
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(cBx, cBy, cTw + 10, 18, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(cumText, cBx + 5, cBy + 9);
+      ctx.restore();
+    }
+
+    // Top-right Pattern Overall Dimensions HUD
+    ctx.save();
+    const hudW = 166;
+    const hudH = 68;
+    const hudX = w - hudW - 12;
+    const hudY = 12;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(hudX, hudY, hudW, hudH, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = '700 9.5px -apple-system, sans-serif';
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'left';
+    ctx.fillText('PATTERN DIMENSIONS', hudX + 10, hudY + 14);
+
+    ctx.font = '600 10.5px ui-monospace, Menlo, monospace';
+    ctx.fillStyle = '#34d399';
+    ctx.fillText(`W: ${geometry.patternWidthNm.toFixed(2)} NM / ${geometry.patternWidthSm.toFixed(2)} SM`, hudX + 10, hudY + 30);
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillText(`L: ${geometry.patternLengthNm.toFixed(2)} NM / ${geometry.patternLengthSm.toFixed(2)} SM`, hudX + 10, hudY + 45);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText(`Σ: ${pattern.totalDistNm.toFixed(2)} NM • ${formatMinSec(pattern.totalTimeSec)}`, hudX + 10, hudY + 60);
+    ctx.restore();
+
     // Top-left Wind Overlay Badge on Plan View
     ctx.save();
     ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
@@ -484,7 +578,7 @@
   // =========================================================
   // 2. VERTICAL PROFILE RENDERER (Altitude vs Distance or Time)
   // =========================================================
-  function renderVerticalView(canvas, pattern, sample, axisMode) {
+  function renderVerticalView(canvas, pattern, sample, axisMode, showCumTime) {
     const { ctx, w, h } = fitCanvas(canvas);
     const { legs, params, totalDistNm, totalTimeSec } = pattern;
 
@@ -503,7 +597,7 @@
     const altToPy = (agl) => pad.top + plotH - (agl / maxAltAgl) * plotH;
 
     // Horizontal altitude gridlines (AGL on left, MSL on right)
-    const stepFt = maxAltAgl > 1400 ? 300 : 200;
+    const stepFt = maxAltAgl > 1800 ? 500 : (maxAltAgl > 1400 ? 300 : 200);
     ctx.save();
     for (let agl = 0; agl <= maxAltAgl; agl += stepFt) {
       const y = altToPy(agl);
@@ -695,7 +789,8 @@
     ctx.stroke();
 
     // Floating VSI / Alt pill near marker
-    const vsiText = `${Math.round(sample.altAgl)}ft • ${sample.vsiFpm >= 0 ? '+' : ''}${Math.round(sample.vsiFpm)} fpm`;
+    const cumPrefix = showCumTime ? `T+${formatMinSec(sample.t)} • ` : '';
+    const vsiText = `${cumPrefix}${Math.round(sample.altAgl)}ft • ${sample.vsiFpm >= 0 ? '+' : ''}${Math.round(sample.vsiFpm)} fpm`;
     ctx.font = '700 10px ui-monospace, Menlo, monospace';
     const tw = ctx.measureText(vsiText).width;
     const bx = Math.min(pad.left + plotW - tw - 12, Math.max(pad.left + 4, curPx - tw * 0.5 - 5));
