@@ -139,6 +139,12 @@ html, body {
   color: #fff;
 }
 
+.seg-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
 .nav-credits-link {
   color: var(--muted);
   text-decoration: none;

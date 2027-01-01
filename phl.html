@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPHL Traffic Pattern Simulator (RWY 27R &amp; 35) — MSFS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Variant Switcher -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">✈</div>
+        <div>
+          <h1>KPHL Traffic Pattern Simulator</h1>
+          <p class="subtitle">Philadelphia International Airport (Elev. 36 ft MSL) • Runways 27R &amp; 35</p>
+        </div>
+      </div>
+
+      <div class="quick-selectors">
+        <div class="segmented" role="group" aria-label="Simulator Variant">
+          <a href="index.html" class="seg-btn seg-link">Abstract</a>
+          <a href="phl.html" class="seg-btn seg-link active">KPHL (PHL)</a>
+        </div>
+
+        <label class="select-group">
+          <span>Aircraft</span>
+          <select id="aircraftSelect"></select>
+        </label>
+
+        <div class="segmented" role="group" aria-label="KPHL Runway">
+          <button type="button" class="seg-btn active" data-rwy="27R">RWY 27R</button>
+          <button type="button" class="seg-btn" data-rwy="35">RWY 35</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Pattern Type">
+          <button type="button" class="seg-btn active" data-mode="circuit">Full Circuit</button>
+          <button type="button" class="seg-btn" data-mode="entry45">45° Entry</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Traffic Direction">
+          <button type="button" class="seg-btn active" data-side="left">Left Traffic</button>
+          <button type="button" class="seg-btn" data-side="right">Right Traffic</button>
+        </div>
+
+        <a href="credits.html" class="nav-credits-link">Credits</a>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <!-- Active Runway Info Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2>KPHL Active Runway</h2>
+            <span id="rwyBadge" class="badge">RWY 27R</span>
+          </div>
+          <div class="wind-components">
+            <div class="comp-row">
+              <span class="comp-label">Dimensions &amp; Surface</span>
+              <span id="rwyDimReadout" class="comp-val">9,500 × 150 ft • Asphalt</span>
+            </div>
+            <div class="comp-row">
+              <span class="comp-label">Heading (Mag / True)</span>
+              <span id="rwyHdgReadout" class="comp-val">267° M / 255° T</span>
+            </div>
+            <div class="comp-row">
+              <span class="comp-label">Field Elevation</span>
+              <span class="comp-val">36 ft MSL (Var 12°W)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Wind Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Wind &amp; Relative Direction</h2>
+            <span id="windSummaryBadge" class="badge">Calm</span>
+          </div>
+
+          <div class="wind-compass-wrap">
+            <canvas id="windDial" width="168" height="168" aria-label="Interactive wind direction dial"></canvas>
+            <div class="wind-components">
+              <div class="comp-row">
+                <span class="comp-label">Relative Dir</span>
+                <span id="windRelReadout" class="comp-val">000°</span>
+              </div>
+              <div class="comp-row">
+                <span class="comp-label">From (Mag)</span>
+                <span id="windMagReadout" class="comp-val">267° / 0 kt</span>
+              </div>
+              <div class="comp-row">
+                <span class="comp-label">Head / Tail</span>
+                <span id="windHeadReadout" class="comp-val">0 kt</span>
+              </div>
+              <div class="comp-row">
+                <span class="comp-label">Crosswind</span>
+                <span id="windCrossReadout" class="comp-val">0 kt</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <label for="windDirSlider">
+              <span>Wind Direction (Rel. to RWY)</span>
+              <strong id="windDirVal">0°</strong>
+            </label>
+            <input id="windDirSlider" type="range" min="0" max="355" step="5" value="0" />
+          </div>
+
+          <div class="control-row">
+            <label for="windSpeedSlider">
+              <span>Wind Speed</span>
+              <strong id="windSpeedVal">0 kt</strong>
+            </label>
+            <input id="windSpeedSlider" type="range" min="0" max="25" step="1" value="0" />
+          </div>
+
+          <div class="preset-grid">
+            <button type="button" class="preset-btn" data-wdir="0" data-wspd="0">Calm</button>
+            <button type="button" class="preset-btn" data-wdir="0" data-wspd="12">12kt Head</button>
+            <button type="button" class="preset-btn" data-wdir="30" data-wspd="12">Qtr Right</button>
+            <button type="button" class="preset-btn" data-wdir="90" data-wspd="10">10kt R X-Wind</button>
+            <button type="button" class="preset-btn" data-wdir="270" data-wspd="10">10kt L X-Wind</button>
+            <button type="button" class="preset-btn" data-wdir="180" data-wspd="10">10kt Tail</button>
+          </div>
+        </section>
+
+        <!-- Pattern Geometry Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Pattern Parameters</h2>
+          </div>
+
+          <div class="control-row">
+            <label for="tpaSlider">
+              <span>Pattern Altitude (AGL)</span>
+              <strong id="tpaVal">1,000 ft</strong>
+            </label>
+            <input id="tpaSlider" type="range" min="600" max="2000" step="100" value="1000" />
+          </div>
+
+          <div class="control-row">
+            <label for="widthSlider">
+              <span>Downwind Distance</span>
+              <strong id="widthVal">0.75 NM (0.86 SM)</strong>
+            </label>
+            <input id="widthSlider" type="range" min="0.50" max="3.00" step="0.05" value="0.75" />
+          </div>
+
+          <div class="control-row">
+            <label for="bankAngleSlider">
+              <span>Turn Bank Angle</span>
+              <strong id="bankAngleVal">25°</strong>
+            </label>
+            <input id="bankAngleSlider" type="range" min="15" max="30" step="1" value="25" />
+          </div>
+        </section>
+
+        <!-- Visual Cues Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Visual Reference Cues</h2>
+          </div>
+          <label class="toggle-item">
+            <input type="checkbox" id="toggleRings" checked />
+            <span>Distance Rings from Runway Center (NM &amp; SM)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="toggleCues" checked />
+            <span>Pilot Cues (Abeam Numbers, 45° Base Sightline)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="toggleCrab" checked />
+            <span>Show Heading / Crab Angle Vector</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="toggleLegBadges" checked />
+            <span>Show Leg Time Badges on Map</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="toggleCumTime" checked />
+            <span>Show Cumulative Time on Simulation</span>
+          </label>
+        </section>
+      </aside>
+
+      <!-- Right Main Stage -->
+      <section class="stage">
+        <!-- Playback Strip -->
+        <div class="playback-bar card">
+          <div class="playback-controls">
+            <button type="button" id="playPauseBtn" class="btn-primary">▶ Play</button>
+            <button type="button" id="resetBtn" class="btn-secondary">↺ Reset</button>
+            <div class="speed-group" role="group" aria-label="Simulation Speed">
+              <button type="button" class="speed-btn active" data-speed="1">1×</button>
+              <button type="button" class="speed-btn" data-speed="2">2×</button>
+              <button type="button" class="speed-btn" data-speed="4">4×</button>
+              <button type="button" class="speed-btn" data-speed="8">8×</button>
+            </div>
+          </div>
+
+          <div class="scrubber-wrap">
+            <input id="timeScrubber" type="range" min="0" max="100" step="0.1" value="0" />
+            <div class="scrubber-meta">
+              <span id="elapsedLabel">0:00</span>
+              <span id="currentLegTimerBadge" class="leg-timer-pill">Ready</span>
+              <span id="totalTimeLabel">0:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cockpit Callout Banner -->
+        <div class="callout-banner card" id="calloutBanner">
+          <div class="callout-left">
+            <span class="callout-leg-dot" id="calloutDot"></span>
+            <div>
+              <div class="callout-title-row">
+                <strong id="calloutLegName">Takeoff Roll</strong>
+                <span id="calloutCountdown" class="countdown-tag">0s remaining on leg</span>
+              </div>
+              <p id="calloutInstruction" class="callout-text">Apply full power, track centerline, rotate at 55 KIAS.</p>
+            </div>
+          </div>
+          <div class="callout-config">
+            <div class="cfg-pill"><span>Power</span><strong id="cfgPower">Full</strong></div>
+            <div class="cfg-pill"><span>Flaps</span><strong id="cfgFlaps">0°</strong></div>
+            <div class="cfg-pill"><span>Target IAS</span><strong id="cfgIas">55 kt</strong></div>
+            <div class="cfg-pill"><span>Target VSI</span><strong id="cfgVsi">0 fpm</strong></div>
+          </div>
+        </div>
+
+        <!-- Telemetry Strip -->
+        <div class="telemetry-grid">
+          <div class="tele-card">
+            <span class="tele-label">Indicated / Ground Spd</span>
+            <strong id="teleSpeed">0 / 0 kt</strong>
+          </div>
+          <div class="tele-card">
+            <span class="tele-label">Altitude (AGL / MSL)</span>
+            <strong id="teleAlt">0 / 36 ft</strong>
+          </div>
+          <div class="tele-card">
+            <span class="tele-label">Vertical Speed (VSI)</span>
+            <strong id="teleVsi">0 fpm</strong>
+          </div>
+          <div class="tele-card">
+            <span class="tele-label">Heading (Crab)</span>
+            <strong id="teleHdg">267° (0°)</strong>
+          </div>
+          <div class="tele-card highlight">
+            <span class="tele-label">Dist. from RWY Center</span>
+            <strong id="teleDistCenter">0.00 NM / 0.00 SM</strong>
+          </div>
+          <div class="tele-card highlight">
+            <span class="tele-label">Offset from Centerline</span>
+            <strong id="teleOffset">0.00 NM / 0.00 SM</strong>
+          </div>
+        </div>
+
+        <!-- Dual View: Large KPHL Map Plan View + Compact Vertical Profile -->
+        <div class="views-grid">
+          <div class="card view-card">
+            <div class="card-header">
+              <h2>KPHL Plan View (North-Up • Real Background)</h2>
+              <div class="segmented small" role="group" aria-label="Map Background Style">
+                <button type="button" class="seg-btn active" data-basemap="satellite">Satellite (Greyed)</button>
+                <button type="button" class="seg-btn" data-basemap="streets">Map (Greyed)</button>
+              </div>
+            </div>
+            <div class="canvas-box plan-box">
+              <canvas id="planCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="card view-card">
+            <div class="card-header">
+              <h2>Vertical Profile</h2>
+              <div class="segmented small" role="group" aria-label="Vertical Axis Mode">
+                <button type="button" class="seg-btn active" data-vaxis="distance">vs. Distance</button>
+                <button type="button" class="seg-btn" data-vaxis="time">vs. Time (sec)</button>
+              </div>
+            </div>
+            <div class="canvas-box vertical-box">
+              <canvas id="verticalCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leg-by-Leg Timing Table -->
+        <div class="card table-card">
+          <div class="card-header">
+            <h2>Leg-by-Leg Timing, Speed &amp; Descent Breakdown</h2>
+            <span class="hint-text">Click any leg to jump the airplane there</span>
+          </div>
+          <div class="table-scroll">
+            <table id="legTable">
+              <thead>
+                <tr>
+                  <th>Leg</th>
+                  <th>Duration</th>
+                  <th>Cum. Time</th>
+                  <th>Distance (NM / SM)</th>
+                  <th>Target IAS</th>
+                  <th>Groundspeed</th>
+                  <th>Hdg / Crab</th>
+                  <th>Target VSI</th>
+                  <th>Alt (AGL)</th>
+                  <th>Power &amp; Flaps</th>
+                </tr>
+              </thead>
+              <tbody id="legTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Compact Site-Wide Attribution Footer -->
+    <footer class="site-footer">
+      Concept &amp; Direction: <strong>James E. Mitchell</strong> ·
+      Kinematics, Layout &amp; Code: Google Antigravity (Gemini Neon (Medium)) ·
+      Map Tiles: Esri World Imagery / OpenStreetMap ·
+      Code: <a href="LICENSE">MIT License (2027)</a> ·
+      <a href="credits.html">Credits &amp; Provenance</a>
+    </footer>
+  </div>
+
+  <script src="aircraft.js"></script>
+  <script src="physics.js"></script>
+  <script src="renderers.js"></script>
+  <script src="phl-renderers.js"></script>
+  <script src="phl-app.js"></script>
+</body>
+</html>

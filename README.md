@@ -2,6 +2,11 @@
 
 An interactive, zero-dependency web simulator for learning airport traffic pattern geometry, wind correction, and leg-by-leg timing in **Microsoft Flight Simulator** (and general aviation training).
 
+## Simulator Variants
+
+- **Abstract Airport (`index.html`):** Clean runway-up schematic view with customizable runway length, heading, and field elevation.
+- **KPHL — Philadelphia International Airport (`phl.html`):** North-Up real-airport variant overlaid on a greyed-down real satellite or street/river basemap (Esri World Imagery / OpenStreetMap) with official FAA coordinates and headings for **Runway 27R** (`9,500 ft`, `267°M / 255°T`) and **Runway 35** (`6,500 ft`, `351°M / 339°T`) at KPHL (`36 ft MSL`).
+
 ## Key Features
 
 - **Dual Synchronized Views:**
@@ -33,15 +38,18 @@ No build tools or server required—just open `index.html` in any modern web bro
 ## Project Structure
 
 ```text
-├── index.html      # Main simulator interface
-├── styles.css      # Dark cockpit / EFB styling
-├── aircraft.js     # POH aircraft profiles and cockpit callouts
-├── physics.js      # Wind-triangle, density-altitude & pattern timing engine
-├── renderers.js    # High-DPI Canvas renderers (Plan, Vertical, Wind Dial)
-├── app.js          # UI state, playback loop & interactive controls
-├── credits.html    # Credits, AI provenance & aviation disclaimer
-├── LICENSE         # MIT License
-└── README.md       # Project documentation
+├── index.html       # Abstract Airport simulator interface
+├── phl.html         # KPHL (Philadelphia) real-airport variant (RWY 27R & 35)
+├── styles.css       # Dark cockpit / EFB styling
+├── aircraft.js      # POH aircraft profiles (C172, Bonanza G36, SR22, 737-800)
+├── physics.js       # Wind-triangle, banked turns, smooth VSI & timing engine
+├── renderers.js     # High-DPI Canvas renderers (Abstract Plan, Vertical, Wind Dial)
+├── phl-renderers.js # KPHL North-Up Web Mercator tile & runway overlay renderer
+├── app.js           # Abstract simulator controller
+├── phl-app.js       # KPHL simulator controller
+├── credits.html     # Credits, AI provenance & aviation disclaimer
+├── LICENSE          # MIT License
+└── README.md        # Project documentation
 ```
 
 ## Credits & AI Provenance
