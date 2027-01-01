@@ -13,7 +13,7 @@ An interactive, zero-dependency web simulator for learning airport traffic patte
   - **Cirrus SR22 GTS** (fast modern GA single)
 - **Full Wind & Altitude Modeling:**
   - Interactive **Wind Compass Dial**, relative wind direction slider (`0°–355°`), wind speed (`0–25 kt`), and quick presets (`Calm`, `12kt Head`, `Qtr Right`, `10kt R/L X-Wind`, `10kt Tail`).
-  - Automatic headwind/tailwind leg-time adjustments, crosswind crab angles, and density-altitude TAS / climb-rate adjustments across field elevations (`0–7,000 ft MSL`) and pattern altitudes (`600–1,500 ft AGL`).
+  - Automatic headwind/tailwind leg-time adjustments, crosswind crab angles, coordinated banked turn arcs (configurable `15°–30°` bank angle with aerodynamic turn radius and wind-integrated turn time), and density-altitude TAS / climb-rate adjustments across field elevations (`0–7,000 ft MSL`) and pattern altitudes (`600–1,500 ft AGL`).
 - **Pattern Modes & Timing Drills:**
   - Toggle **Full Circuit** vs. **45° Downwind Entry** and **Left** vs. **Right Traffic**.
   - Real-time (`1×`) to `8×` playback, timeline scrubbing, live cockpit callout banner (power, flaps, KIAS, VSI, countdown timer), and a clickable **Leg-by-Leg Timing Breakdown Table** to jump straight to any leg.

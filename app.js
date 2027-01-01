@@ -13,6 +13,7 @@
     widthNm: AIRCRAFT[0].defaultWidthNm,
     rwyLenFt: 4000,
     rwyNum: 36,
+    bankAngleDeg: 25,
     windDirRel: 0,
     windSpeedKt: 0,
     verticalAxis: 'distance', // 'distance' | 'time'
@@ -51,6 +52,8 @@
     rwyLenVal: document.getElementById('rwyLenVal'),
     rwyNumSlider: document.getElementById('rwyNumSlider'),
     rwyNumVal: document.getElementById('rwyNumVal'),
+    bankAngleSlider: document.getElementById('bankAngleSlider'),
+    bankAngleVal: document.getElementById('bankAngleVal'),
     toggleRings: document.getElementById('toggleRings'),
     toggleCues: document.getElementById('toggleCues'),
     toggleCrab: document.getElementById('toggleCrab'),
@@ -127,6 +130,7 @@
     el.widthVal.textContent = `${state.widthNm.toFixed(2)} NM (${(state.widthNm * SM_PER_NM).toFixed(2)} SM)`;
     el.rwyLenVal.textContent = `${state.rwyLenFt.toLocaleString()} ft`;
     el.rwyNumVal.textContent = `RWY ${String(state.rwyNum).padStart(2, '0')} (${formatHdg(state.rwyNum * 10)})`;
+    el.bankAngleVal.textContent = `${state.bankAngleDeg}°`;
   }
 
   function recompute(preserveFraction = true) {
@@ -143,6 +147,7 @@
       widthNm: state.widthNm,
       rwyLenFt: state.rwyLenFt,
       rwyNum: state.rwyNum,
+      bankAngleDeg: state.bankAngleDeg,
       windDirRel: state.windDirRel,
       windSpeedKt: state.windSpeedKt
     });
@@ -191,6 +196,7 @@
     pattern.legs.forEach((leg, idx) => {
       const tr = document.createElement('tr');
       tr.dataset.legIndex = idx;
+      if (leg.isTurn) tr.classList.add('turn-row');
       const glideNote = leg.glideAngleDeg ? ` (${leg.glideAngleDeg.toFixed(1)}°)` : '';
       tr.innerHTML = `
         <td>
@@ -408,6 +414,11 @@
     });
     el.rwyNumSlider.addEventListener('input', (e) => {
       state.rwyNum = Number(e.target.value);
+      syncControlLabels();
+      recompute(true);
+    });
+    el.bankAngleSlider.addEventListener('input', (e) => {
+      state.bankAngleDeg = Number(e.target.value);
       syncControlLabels();
       recompute(true);
     });

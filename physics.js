@@ -1,4 +1,4 @@
-// Traffic Pattern Wind-Triangle & Kinematics Engine
+// Traffic Pattern Wind-Triangle, Turn-Radius & Kinematics Engine
 (function () {
   const FT_PER_NM = 6076.12;
   const SM_PER_NM = 1.15078;
@@ -14,7 +14,8 @@
     downwind2: '#fbbf24',
     base:      '#fb923c',
     final:     '#f43f5e',
-    rollout:   '#94a3b8'
+    rollout:   '#94a3b8',
+    turn:      '#38bdf8'
   };
 
   function clamp(v, lo, hi) {
@@ -25,6 +26,13 @@
     let r = d % 360;
     if (r < 0) r += 360;
     return r;
+  }
+
+  // Shortest signed angular difference from aDeg to bDeg in (-180, 180]
+  function signedAngleDiffDeg(aDeg, bDeg) {
+    let diff = ((bDeg - aDeg + 540) % 360) - 180;
+    if (diff === -180) diff = 180;
+    return diff;
   }
 
   function formatHdg(deg) {
@@ -67,6 +75,13 @@
     };
   }
 
+  // Aerodynamic rate of turn (deg/s) for a coordinated turn at bankDeg and tasKt:
+  // omega (deg/s) = 1091 * tan(bank) / TAS_kt
+  function calcTurnRateDegPerSec(tasKt, bankDeg) {
+    const tanBank = Math.tan(clamp(bankDeg, 10, 45) * DEG2RAD);
+    return (1091 * tanBank) / Math.max(30, tasKt);
+  }
+
   function computePattern(params) {
     const {
       aircraft,
@@ -78,7 +93,8 @@
       rwyLenFt,     // ft
       rwyNum,       // 1..36
       windDirRel,   // 0..359 deg relative to runway heading (0 = direct headwind)
-      windSpeedKt   // kt
+      windSpeedKt,  // kt
+      bankAngleDeg = 25
     } = params;
 
     const s = side === 'left' ? -1 : 1;
@@ -102,53 +118,275 @@
     const climbFactor = Math.max(0.55, 1 - 0.000045 * fieldElevFt);
     const effClimbFpm = Math.round(aircraft.climbRateFpm * climbFactor);
 
+    // ---------------------------------------------------------
+    // STEP 1: Build Ideal Corner-to-Corner Skeleton Legs
+    // ---------------------------------------------------------
+    const rawLegs = [];
+
+    let yCrosswind = yDer + 0.35;
+    if (mode === 'circuit') {
+      const windRatio = clamp(rwyHeadwindKt / aircraft.vrKias, -0.35, 0.5);
+      const rollFactor = Math.pow(1 - windRatio, 1.85);
+      const rollNm = clamp((aircraft.takeoffRollFt * rollFactor) / FT_PER_NM, 0.08, Math.max(0.12, halfRwyNm * 1.55));
+      const yVr = Math.min(yDer - 0.04, yThr + rollNm);
+
+      const avgToGs = Math.max(20, (aircraft.vrKias - rwyHeadwindKt) * 0.55);
+      rawLegs.push({
+        key: 'takeoff',
+        name: 'Takeoff Roll',
+        shortName: 'Takeoff',
+        x0: 0, y0: yThr,
+        x1: 0, y1: yVr,
+        iasKt: aircraft.vrKias,
+        avgGroundSpeedKt: avgToGs,
+        isGroundRoll: true,
+        canTurnAfter: false
+      });
+
+      const targetUpwindAlt = Math.max(300, tpaAgl - 300);
+      const upwindWind = solveWindLeg(0, aircraft.vyKias, fieldElevFt + targetUpwindAlt * 0.5, wx, wy, rwyHdgDeg);
+      const climbTimeSec = (targetUpwindAlt / effClimbFpm) * 60;
+      const climbDistNm = upwindWind.gsKt * (climbTimeSec / 3600);
+
+      yCrosswind = Math.max(yDer + 0.18, yVr + climbDistNm);
+
+      rawLegs.push({
+        key: 'upwind',
+        name: 'Upwind (Departure)',
+        shortName: 'Upwind',
+        x0: 0, y0: yVr,
+        x1: 0, y1: yCrosswind,
+        iasKt: aircraft.vyKias,
+        canTurnAfter: true
+      });
+
+      rawLegs.push({
+        key: 'crosswind',
+        name: 'Crosswind',
+        shortName: 'Crosswind',
+        x0: 0, y0: yCrosswind,
+        x1: s * widthNm, y1: yCrosswind,
+        iasKt: Math.round((aircraft.vyKias + aircraft.downwindKias) * 0.5),
+        canTurnAfter: true
+      });
+    } else {
+      const entryDistNm = Math.max(1.0, widthNm * 1.25);
+      const d = entryDistNm * Math.SQRT1_2;
+      const xStart = s * (widthNm + d);
+      const yStart = d;
+      yCrosswind = 0;
+
+      rawLegs.push({
+        key: 'entry45',
+        name: '45° Downwind Entry',
+        shortName: '45° Entry',
+        x0: xStart, y0: yStart,
+        x1: s * widthNm, y1: 0,
+        iasKt: aircraft.entryKias,
+        canTurnAfter: true
+      });
+    }
+
+    rawLegs.push({
+      key: 'downwind1',
+      name: mode === 'circuit' ? 'Downwind (to Abeam)' : 'Downwind (Midfield → Abeam)',
+      shortName: 'Downwind',
+      x0: s * widthNm, y0: yCrosswind,
+      x1: s * widthNm, y1: yThr,
+      iasKt: aircraft.downwindKias,
+      canTurnAfter: false // Collinear with downwind2 (Abeam the Numbers)
+    });
+
+    const yBase = yThr - widthNm;
+    rawLegs.push({
+      key: 'downwind2',
+      name: 'Downwind (Abeam → Base)',
+      shortName: 'Abeam→Base',
+      x0: s * widthNm, y0: yThr,
+      x1: s * widthNm, y1: yBase,
+      iasKt: aircraft.abeamKias,
+      canTurnAfter: true
+    });
+
+    rawLegs.push({
+      key: 'base',
+      name: 'Base Leg',
+      shortName: 'Base',
+      x0: s * widthNm, y0: yBase,
+      x1: 0, y1: yBase,
+      iasKt: aircraft.baseKias,
+      canTurnAfter: true
+    });
+
+    rawLegs.push({
+      key: 'final',
+      name: 'Final Approach',
+      shortName: 'Final',
+      x0: 0, y0: yBase,
+      x1: 0, y1: yTdz,
+      iasKt: aircraft.finalKias,
+      canTurnAfter: false
+    });
+
+    const rolloutDistNm = Math.min(0.18, Math.max(0.08, yDer - yTdz - 0.04));
+    const avgRolloutGs = Math.max(18, (aircraft.finalKias - rwyHeadwindKt) * 0.45);
+    rawLegs.push({
+      key: 'rollout',
+      name: 'Touchdown & Rollout',
+      shortName: 'Rollout',
+      x0: 0, y0: yTdz,
+      x1: 0, y1: yTdz + rolloutDistNm,
+      iasKt: Math.round(aircraft.finalKias * 0.5),
+      avgGroundSpeedKt: avgRolloutGs,
+      isGroundRoll: true,
+      canTurnAfter: false
+    });
+
+    // Compute raw geometry (length & track) for each skeleton leg
+    for (const r of rawLegs) {
+      r.dx = r.x1 - r.x0;
+      r.dy = r.y1 - r.y0;
+      r.rawDistNm = Math.hypot(r.dx, r.dy);
+      r.trackDeg = normDeg(Math.atan2(r.dx, r.dy) * RAD2DEG);
+      r.ux = r.rawDistNm > 0 ? r.dx / r.rawDistNm : 0;
+      r.uy = r.rawDistNm > 0 ? r.dy / r.rawDistNm : 1;
+      r.trimStartNm = 0;
+      r.trimEndNm = 0;
+    }
+
+    // ---------------------------------------------------------
+    // STEP 2: Compute Realistic Banked Turn Arcs Between Legs
+    // ---------------------------------------------------------
+    const turnSpecs = new Array(rawLegs.length).fill(null);
+
+    for (let i = 0; i < rawLegs.length - 1; i++) {
+      const a = rawLegs[i];
+      const b = rawLegs[i + 1];
+      if (!a.canTurnAfter) continue;
+
+      const deltaDeg = signedAngleDiffDeg(a.trackDeg, b.trackDeg);
+      const absDeltaDeg = Math.abs(deltaDeg);
+      if (absDeltaDeg < 5) continue;
+
+      const turnIas = (a.iasKt + b.iasKt) * 0.5;
+      const approxAltMsl = fieldElevFt + tpaAgl * 0.75;
+      const midTrackDeg = normDeg(a.trackDeg + deltaDeg * 0.5);
+      const midWind = solveWindLeg(midTrackDeg, turnIas, approxAltMsl, wx, wy, rwyHdgDeg);
+
+      const omegaDegSec = calcTurnRateDegPerSec(midWind.tasKt, bankAngleDeg);
+      const omegaRadSec = omegaDegSec * DEG2RAD;
+
+      // Effective ground turn radius R = GS_nm_per_sec / omega_rad_per_sec
+      const rawRadiusNm = (midWind.gsKt / 3600) / omegaRadSec;
+      const tanHalf = Math.tan((absDeltaDeg * 0.5) * DEG2RAD);
+      const desiredLeadNm = rawRadiusNm * tanHalf;
+
+      // Clamp lead distance so adjacent turns never overlap on tight patterns
+      const maxLeadA = a.rawDistNm * 0.42;
+      const maxLeadB = b.rawDistNm * 0.42;
+      const leadNm = Math.min(desiredLeadNm, maxLeadA, maxLeadB);
+      const radiusNm = leadNm / tanHalf;
+
+      a.trimEndNm = leadNm;
+      b.trimStartNm = leadNm;
+
+      const turnSign = deltaDeg >= 0 ? 1 : -1; // +1 = right turn (CW), -1 = left turn (CCW)
+
+      // Start & end points of the circular arc
+      const sx = a.x1 - a.ux * leadNm;
+      const sy = a.y1 - a.uy * leadNm;
+      const ex = b.x0 + b.ux * leadNm;
+      const ey = b.y0 + b.uy * leadNm;
+
+      // Perpendicular unit vector pointing toward turn center:
+      // For right turn (+1): right of (ux, uy) is (uy, -ux)
+      // For left turn (-1): left of (ux, uy) is (-uy, ux)
+      const nx = turnSign * a.uy;
+      const ny = -turnSign * a.ux;
+      const cx = sx + nx * radiusNm;
+      const cy = sy + ny * radiusNm;
+
+      const startAngleMath = Math.atan2(sy - cy, sx - cx);
+      // In standard math (Y up): CW (right turn, +1) decreases angle; CCW (left turn, -1) increases angle
+      const sweepMath = -turnSign * (absDeltaDeg * DEG2RAD);
+      const arcDistNm = radiusNm * (absDeltaDeg * DEG2RAD);
+
+      // Integrate wind-corrected groundspeed over 12 sub-steps along the turn arc
+      const steps = 12;
+      const dsNm = arcDistNm / steps;
+      let turnDurSec = 0;
+      let gsSum = 0;
+      for (let k = 0; k < steps; k++) {
+        const f = (k + 0.5) / steps;
+        const trk = normDeg(a.trackDeg + deltaDeg * f);
+        const sol = solveWindLeg(trk, turnIas, approxAltMsl, wx, wy, rwyHdgDeg);
+        turnDurSec += (dsNm / sol.gsKt) * 3600;
+        gsSum += sol.gsKt;
+      }
+
+      turnSpecs[i] = {
+        fromLeg: a,
+        toLeg: b,
+        deltaDeg,
+        absDeltaDeg,
+        turnSign,
+        bankAngleDeg,
+        radiusNm,
+        leadNm,
+        cx, cy,
+        sx, sy,
+        ex, ey,
+        startAngleMath,
+        sweepMath,
+        arcDistNm,
+        durationSec: turnDurSec,
+        iasKt: Math.round(turnIas),
+        avgGsKt: Math.round(gsSum / steps),
+        midSol: midWind
+      };
+    }
+
+    // ---------------------------------------------------------
+    // STEP 3: Assemble Full Sequence of Straight + Turn Legs
+    // ---------------------------------------------------------
     const legs = [];
 
-    // Helper to push a straight leg
-    function addLeg(cfg) {
-      const dx = cfg.x1 - cfg.x0;
-      const dy = cfg.y1 - cfg.y0;
-      const distNm = Math.hypot(dx, dy);
-      const trackDeg = normDeg(Math.atan2(dx, dy) * RAD2DEG);
-      const avgAltMsl = fieldElevFt + (cfg.alt0 + cfg.alt1) * 0.5;
+    function pushStraightLeg(r) {
+      const x0 = r.x0 + r.ux * r.trimStartNm;
+      const y0 = r.y0 + r.uy * r.trimStartNm;
+      const x1 = r.x1 - r.ux * r.trimEndNm;
+      const y1 = r.y1 - r.uy * r.trimEndNm;
+      const distNm = Math.max(0.01, Math.hypot(x1 - x0, y1 - y0));
 
       let windSol;
       let durationSec;
-      if (cfg.isGroundRoll) {
-        const avgGs = Math.max(18, cfg.avgGroundSpeedKt);
+      if (r.isGroundRoll) {
+        const avgGs = Math.max(18, r.avgGroundSpeedKt);
         durationSec = (distNm / avgGs) * 3600;
         windSol = {
-          iasKt: cfg.iasKt,
-          tasKt: cfg.iasKt,
+          iasKt: r.iasKt,
+          tasKt: r.iasKt,
           gsKt: avgGs,
-          wAlong: -rwyHeadwindKt,
-          wCrossRight: rwyCrosswindKt,
           wcaDeg: 0,
-          trackDeg,
-          hdgRelDeg: trackDeg,
-          hdgMagDeg: normDeg(rwyHdgDeg + trackDeg)
+          trackDeg: r.trackDeg,
+          hdgRelDeg: r.trackDeg,
+          hdgMagDeg: normDeg(rwyHdgDeg + r.trackDeg)
         };
       } else {
-        windSol = solveWindLeg(trackDeg, cfg.iasKt, avgAltMsl, wx, wy, rwyHdgDeg);
+        windSol = solveWindLeg(r.trackDeg, r.iasKt, fieldElevFt + tpaAgl * 0.75, wx, wy, rwyHdgDeg);
         durationSec = (distNm / windSol.gsKt) * 3600;
       }
 
-      const vsiFpm = cfg.vsiFpm !== undefined
-        ? cfg.vsiFpm
-        : (durationSec > 0 ? ((cfg.alt1 - cfg.alt0) / (durationSec / 60)) : 0);
-
-      const acCfg = aircraft.config[cfg.key] || { power: '—', flaps: '—', note: '' };
-
+      const acCfg = aircraft.config[r.key] || { power: '—', flaps: '—', note: '' };
       legs.push({
-        key: cfg.key,
-        name: cfg.name,
-        shortName: cfg.shortName,
-        color: LEG_COLORS[cfg.key] || '#38bdf8',
-        x0: cfg.x0, y0: cfg.y0,
-        x1: cfg.x1, y1: cfg.y1,
-        alt0: cfg.alt0,
-        alt1: cfg.alt1,
-        levelAtFrac: cfg.levelAtFrac !== undefined ? cfg.levelAtFrac : 1,
+        key: r.key,
+        name: r.name,
+        shortName: r.shortName,
+        isTurn: false,
+        color: LEG_COLORS[r.key] || '#38bdf8',
+        x0, y0, x1, y1,
+        alt0: 0, alt1: 0,
+        levelAtFrac: 1,
         distNm,
         distSm: distNm * SM_PER_NM,
         durationSec,
@@ -159,176 +397,128 @@
         trackDeg: windSol.trackDeg,
         hdgRelDeg: windSol.hdgRelDeg,
         hdgMagDeg: windSol.hdgMagDeg,
-        vsiFpm: Math.round(vsiFpm),
-        glideAngleDeg: cfg.glideAngleDeg || null,
+        vsiFpm: 0,
+        glideAngleDeg: null,
         power: acCfg.power,
         flaps: acCfg.flaps,
         note: acCfg.note
       });
     }
 
-    // 1. Takeoff & Departure (if Full Circuit)
-    let yCrosswind = yDer + 0.35;
-    if (mode === 'circuit') {
-      // Takeoff roll shortened by headwind, lengthened by tailwind
-      const windRatio = clamp(rwyHeadwindKt / aircraft.vrKias, -0.35, 0.5);
-      const rollFactor = Math.pow(1 - windRatio, 1.85);
-      const rollNm = clamp((aircraft.takeoffRollFt * rollFactor) / FT_PER_NM, 0.08, Math.max(0.12, halfRwyNm * 1.55));
-      const yVr = Math.min(yDer - 0.04, yThr + rollNm);
+    function pushTurnLeg(tSpec) {
+      const toKey = tSpec.toLeg.key;
+      const toCfg = aircraft.config[toKey] || aircraft.config.turn;
+      const dirWord = tSpec.turnSign > 0 ? 'Right' : 'Left';
+      const turnColor = LEG_COLORS[toKey] || '#38bdf8';
 
-      const avgToGs = Math.max(20, (aircraft.vrKias - rwyHeadwindKt) * 0.55);
-      addLeg({
-        key: 'takeoff',
-        name: 'Takeoff Roll',
-        shortName: 'Takeoff',
-        x0: 0, y0: yThr,
-        x1: 0, y1: yVr,
+      legs.push({
+        key: `turn_${tSpec.fromLeg.key}_${toKey}`,
+        name: `↳ Turn: ${tSpec.fromLeg.shortName} → ${tSpec.toLeg.shortName} (${tSpec.bankAngleDeg}°)`,
+        shortName: `${Math.round(tSpec.absDeltaDeg)}° Turn`,
+        isTurn: true,
+        turn: tSpec,
+        color: turnColor,
+        x0: tSpec.sx, y0: tSpec.sy,
+        x1: tSpec.ex, y1: tSpec.ey,
         alt0: 0, alt1: 0,
-        iasKt: aircraft.vrKias,
-        avgGroundSpeedKt: avgToGs,
-        isGroundRoll: true,
-        vsiFpm: 0
-      });
-
-      // Upwind: climb to TPA - 300 ft (and at least 0.18 NM past departure end)
-      const targetUpwindAlt = Math.max(300, tpaAgl - 300);
-      const upwindWind = solveWindLeg(0, aircraft.vyKias, fieldElevFt + targetUpwindAlt * 0.5, wx, wy, rwyHdgDeg);
-      const climbTimeSec = (targetUpwindAlt / effClimbFpm) * 60;
-      const climbDistNm = upwindWind.gsKt * (climbTimeSec / 3600);
-
-      yCrosswind = Math.max(yDer + 0.18, yVr + climbDistNm);
-      const actualUpwindDist = yCrosswind - yVr;
-      const actualUpwindTimeSec = (actualUpwindDist / upwindWind.gsKt) * 3600;
-      const altAtCrossTurn = Math.min(tpaAgl, (actualUpwindTimeSec / 60) * effClimbFpm);
-
-      addLeg({
-        key: 'upwind',
-        name: 'Upwind (Departure)',
-        shortName: 'Upwind',
-        x0: 0, y0: yVr,
-        x1: 0, y1: yCrosswind,
-        alt0: 0, alt1: altAtCrossTurn,
-        iasKt: aircraft.vyKias,
-        vsiFpm: effClimbFpm
-      });
-
-      // Crosswind: finish climbing to TPA, then level off
-      const remClimbFt = Math.max(0, tpaAgl - altAtCrossTurn);
-      const cwTrack = s < 0 ? 270 : 90;
-      const cwWind = solveWindLeg(cwTrack, (aircraft.vyKias + aircraft.downwindKias) * 0.5, fieldElevFt + tpaAgl - remClimbFt * 0.5, wx, wy, rwyHdgDeg);
-      const cwDurSec = (widthNm / cwWind.gsKt) * 3600;
-      const cwClimbSec = remClimbFt > 0 ? (remClimbFt / effClimbFpm) * 60 : 0;
-      const levelAtFrac = remClimbFt > 0 ? clamp(cwClimbSec / Math.max(1, cwDurSec), 0.05, 1) : 0;
-
-      addLeg({
-        key: 'crosswind',
-        name: 'Crosswind',
-        shortName: 'Crosswind',
-        x0: 0, y0: yCrosswind,
-        x1: s * widthNm, y1: yCrosswind,
-        alt0: altAtCrossTurn, alt1: tpaAgl,
-        levelAtFrac,
-        iasKt: Math.round((aircraft.vyKias + aircraft.downwindKias) * 0.5),
-        vsiFpm: remClimbFt > 0 ? effClimbFpm : 0
-      });
-    } else {
-      // 45° Downwind Entry: approach midfield (s * widthNm, 0) from outside at 45°
-      const entryDistNm = Math.max(1.0, widthNm * 1.25);
-      const d = entryDistNm * Math.SQRT1_2;
-      const xStart = s * (widthNm + d);
-      const yStart = d;
-      yCrosswind = 0;
-
-      addLeg({
-        key: 'entry45',
-        name: '45° Downwind Entry',
-        shortName: '45° Entry',
-        x0: xStart, y0: yStart,
-        x1: s * widthNm, y1: 0,
-        alt0: tpaAgl, alt1: tpaAgl,
-        iasKt: aircraft.entryKias,
-        vsiFpm: 0
+        levelAtFrac: 1,
+        distNm: tSpec.arcDistNm,
+        distSm: tSpec.arcDistNm * SM_PER_NM,
+        durationSec: tSpec.durationSec,
+        iasKt: tSpec.iasKt,
+        tasKt: Math.round(tSpec.midSol.tasKt),
+        gsKt: tSpec.avgGsKt,
+        wcaDeg: tSpec.midSol.wcaDeg,
+        trackDeg: tSpec.midSol.trackDeg,
+        hdgRelDeg: tSpec.midSol.hdgRelDeg,
+        hdgMagDeg: tSpec.midSol.hdgMagDeg,
+        vsiFpm: 0,
+        glideAngleDeg: null,
+        power: toCfg.power,
+        flaps: toCfg.flaps,
+        note: `${dirWord} ${Math.round(tSpec.absDeltaDeg)}° turn at ${tSpec.bankAngleDeg}° bank (~${Math.round(tSpec.durationSec)}s, R = ${tSpec.radiusNm.toFixed(2)} NM). Lead rollout onto ${tSpec.toLeg.name}.`
       });
     }
 
-    // Downwind Part 1: From Crosswind/Midfield to Abeam the Numbers (yThr)
-    addLeg({
-      key: 'downwind1',
-      name: mode === 'circuit' ? 'Downwind (to Abeam)' : 'Downwind (Midfield → Abeam)',
-      shortName: 'Downwind',
-      x0: s * widthNm, y0: yCrosswind,
-      x1: s * widthNm, y1: yThr,
-      alt0: tpaAgl, alt1: tpaAgl,
-      iasKt: aircraft.downwindKias,
-      vsiFpm: 0
-    });
+    for (let i = 0; i < rawLegs.length; i++) {
+      pushStraightLeg(rawLegs[i]);
+      if (turnSpecs[i]) {
+        pushTurnLeg(turnSpecs[i]);
+      }
+    }
 
-    // Downwind Part 2: Abeam the Numbers to 45° Base Turn (yBase = yThr - widthNm)
-    const yBase = yThr - widthNm;
-    const dw2Wind = solveWindLeg(180, aircraft.abeamKias, fieldElevFt + tpaAgl * 0.85, wx, wy, rwyHdgDeg);
-    const dw2DurSec = (widthNm / dw2Wind.gsKt) * 3600;
-    const dw2AltDrop = Math.min(tpaAgl * 0.42, Math.abs(aircraft.descentFpm) * (dw2DurSec / 60));
-    const altAtBaseTurn = Math.max(Math.round(tpaAgl * 0.55), tpaAgl - dw2AltDrop);
+    // ---------------------------------------------------------
+    // STEP 4: Compute Continuous Altitude Profile Across All Legs & Turns
+    // ---------------------------------------------------------
+    let curAlt = mode === 'circuit' ? 0 : tpaAgl;
 
-    addLeg({
-      key: 'downwind2',
-      name: 'Downwind (Abeam → Base)',
-      shortName: 'Abeam→Base',
-      x0: s * widthNm, y0: yThr,
-      x1: s * widthNm, y1: yBase,
-      alt0: tpaAgl, alt1: altAtBaseTurn,
-      iasKt: aircraft.abeamKias
-    });
+    // Identify final approach leg to protect minimum glidepath altitude
+    const finalLegObj = legs.find((l) => l.key === 'final');
+    const finalStartDistToTdz = finalLegObj ? finalLegObj.distNm : widthNm;
+    const minFinalTurnAlt = Math.max(200, finalStartDistToTdz * FT_PER_NM * Math.tan(2.6 * DEG2RAD));
 
-    // Base Leg: (s * widthNm, yBase) -> (0, yBase)
-    const baseTrack = s < 0 ? 90 : 270;
-    const baseWind = solveWindLeg(baseTrack, aircraft.baseKias, fieldElevFt + altAtBaseTurn * 0.7, wx, wy, rwyHdgDeg);
-    const baseDurSec = (widthNm / baseWind.gsKt) * 3600;
-    const finalDistNm = yTdz - yBase;
+    for (let i = 0; i < legs.length; i++) {
+      const leg = legs[i];
+      leg.alt0 = curAlt;
 
-    // Ensure final turn altitude stays near a flyable glidepath (at least 2.6° above TDZ)
-    const minFinalAlt = Math.max(220, finalDistNm * FT_PER_NM * Math.tan(2.6 * DEG2RAD));
-    const desiredBaseDrop = Math.abs(aircraft.descentFpm) * (baseDurSec / 60);
-    const altAtFinalTurn = Math.max(minFinalAlt, altAtBaseTurn - desiredBaseDrop);
+      if (leg.key === 'takeoff' || leg.key === 'rollout') {
+        leg.alt1 = 0;
+        leg.vsiFpm = 0;
+      } else if (
+        leg.key === 'upwind' ||
+        leg.key === 'turn_upwind_crosswind' ||
+        leg.key === 'crosswind' ||
+        leg.key === 'turn_crosswind_downwind1'
+      ) {
+        // Climb continuously until reaching TPA, then level off
+        const remClimb = Math.max(0, tpaAgl - curAlt);
+        if (remClimb <= 0) {
+          leg.alt1 = tpaAgl;
+          leg.vsiFpm = 0;
+          leg.levelAtFrac = 0;
+        } else {
+          const possibleClimb = effClimbFpm * (leg.durationSec / 60);
+          if (possibleClimb >= remClimb) {
+            leg.alt1 = tpaAgl;
+            leg.levelAtFrac = clamp(remClimb / possibleClimb, 0.05, 1);
+            leg.vsiFpm = effClimbFpm;
+          } else {
+            leg.alt1 = curAlt + possibleClimb;
+            leg.levelAtFrac = 1;
+            leg.vsiFpm = effClimbFpm;
+          }
+        }
+      } else if (
+        leg.key === 'entry45' ||
+        leg.key === 'turn_entry45_downwind1' ||
+        leg.key === 'downwind1'
+      ) {
+        leg.alt1 = tpaAgl;
+        leg.vsiFpm = 0;
+      } else if (
+        leg.key === 'downwind2' ||
+        leg.key === 'turn_downwind2_base' ||
+        leg.key === 'base' ||
+        leg.key === 'turn_base_final'
+      ) {
+        // Smooth descent from Abeam the Numbers through Base and Turn-to-Final
+        const desiredDrop = Math.abs(aircraft.descentFpm) * (leg.durationSec / 60);
+        const floorAlt = (leg.key === 'base' || leg.key === 'turn_base_final')
+          ? minFinalTurnAlt
+          : Math.max(minFinalTurnAlt + 120, tpaAgl * 0.55);
+        leg.alt1 = Math.max(floorAlt, curAlt - desiredDrop);
+        leg.vsiFpm = Math.round((leg.alt1 - leg.alt0) / (leg.durationSec / 60));
+      } else if (leg.key === 'final') {
+        leg.alt1 = 0;
+        leg.vsiFpm = Math.round((0 - leg.alt0) / (leg.durationSec / 60));
+        leg.glideAngleDeg = Math.atan(leg.alt0 / (leg.distNm * FT_PER_NM)) * RAD2DEG;
+      } else {
+        leg.alt1 = curAlt;
+        leg.vsiFpm = 0;
+      }
 
-    addLeg({
-      key: 'base',
-      name: 'Base Leg',
-      shortName: 'Base',
-      x0: s * widthNm, y0: yBase,
-      x1: 0, y1: yBase,
-      alt0: altAtBaseTurn, alt1: altAtFinalTurn,
-      iasKt: aircraft.baseKias
-    });
-
-    // Final Approach: (0, yBase) -> (0, yTdz)
-    const glideAngleDeg = Math.atan(altAtFinalTurn / (finalDistNm * FT_PER_NM)) * RAD2DEG;
-    addLeg({
-      key: 'final',
-      name: 'Final Approach',
-      shortName: 'Final',
-      x0: 0, y0: yBase,
-      x1: 0, y1: yTdz,
-      alt0: altAtFinalTurn, alt1: 0,
-      iasKt: aircraft.finalKias,
-      glideAngleDeg
-    });
-
-    // Touchdown & Rollout
-    const rolloutDistNm = Math.min(0.18, Math.max(0.08, yDer - yTdz - 0.04));
-    const avgRolloutGs = Math.max(18, (aircraft.finalKias - rwyHeadwindKt) * 0.45);
-    addLeg({
-      key: 'rollout',
-      name: 'Touchdown & Rollout',
-      shortName: 'Rollout',
-      x0: 0, y0: yTdz,
-      x1: 0, y1: yTdz + rolloutDistNm,
-      alt0: 0, alt1: 0,
-      iasKt: Math.round(aircraft.finalKias * 0.5),
-      avgGroundSpeedKt: avgRolloutGs,
-      isGroundRoll: true,
-      vsiFpm: 0
-    });
+      curAlt = leg.alt1;
+    }
 
     // Accumulate cumulative start/end time & distance
     let cumTime = 0;
@@ -370,10 +560,10 @@
     };
   }
 
-  // Sample exact aircraft state at elapsed time `tSec`
+  // Sample exact aircraft state at elapsed time `tSec` (including smooth curved turns!)
   function samplePattern(pattern, tSec) {
     const t = clamp(tSec, 0, pattern.totalTimeSec);
-    const { legs, params } = pattern;
+    const { legs, params, wind } = pattern;
 
     let leg = legs[legs.length - 1];
     for (let i = 0; i < legs.length; i++) {
@@ -387,10 +577,7 @@
     const legRemaining = Math.max(0, leg.tEnd - t);
     const frac = leg.durationSec > 0 ? clamp(legElapsed / leg.durationSec, 0, 1) : 1;
 
-    const x = leg.x0 + (leg.x1 - leg.x0) * frac;
-    const y = leg.y0 + (leg.y1 - leg.y0) * frac;
-
-    // Altitude interpolation (handles crosswind level-off cleanly)
+    // Altitude interpolation (handles climb level-off cleanly)
     let altAgl;
     let instantVsi = leg.vsiFpm;
     if (leg.levelAtFrac > 0 && leg.levelAtFrac < 1) {
@@ -405,6 +592,31 @@
     }
 
     const altMsl = params.fieldElevFt + altAgl;
+
+    let x, y, trackDeg, hdgRelDeg, hdgMagDeg, wcaDeg, gsKt;
+
+    if (leg.isTurn && leg.turn) {
+      const tr = leg.turn;
+      const ang = tr.startAngleMath + tr.sweepMath * frac;
+      x = tr.cx + Math.cos(ang) * tr.radiusNm;
+      y = tr.cy + Math.sin(ang) * tr.radiusNm;
+
+      trackDeg = normDeg(tr.fromLeg.trackDeg + tr.deltaDeg * frac);
+      const sol = solveWindLeg(trackDeg, leg.iasKt, altMsl, wind.wx, wind.wy, params.rwyNum * 10);
+      hdgRelDeg = sol.hdgRelDeg;
+      hdgMagDeg = sol.hdgMagDeg;
+      wcaDeg = sol.wcaDeg;
+      gsKt = Math.round(sol.gsKt);
+    } else {
+      x = leg.x0 + (leg.x1 - leg.x0) * frac;
+      y = leg.y0 + (leg.y1 - leg.y0) * frac;
+      trackDeg = leg.trackDeg;
+      hdgRelDeg = leg.hdgRelDeg;
+      hdgMagDeg = leg.hdgMagDeg;
+      wcaDeg = leg.wcaDeg;
+      gsKt = leg.gsKt;
+    }
+
     const distFromCenterNm = Math.hypot(x, y);
     const distFromCenterSm = distFromCenterNm * SM_PER_NM;
     const offsetNm = Math.abs(x);
@@ -424,11 +636,11 @@
       altMsl,
       vsiFpm: instantVsi,
       iasKt: leg.iasKt,
-      gsKt: leg.gsKt,
-      hdgRelDeg: leg.hdgRelDeg,
-      hdgMagDeg: leg.hdgMagDeg,
-      wcaDeg: leg.wcaDeg,
-      trackDeg: leg.trackDeg,
+      gsKt,
+      hdgRelDeg,
+      hdgMagDeg,
+      wcaDeg,
+      trackDeg,
       distFromCenterNm,
       distFromCenterSm,
       offsetNm,

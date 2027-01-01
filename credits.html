@@ -332,9 +332,11 @@
           per 1,000 ft MSL, and an approximate climb-rate derating with field elevation.
         </li>
         <li>
-          <strong>Turn Transitions:</strong> Legs are modeled as crisp corner-to-corner
-          segments so exact leg distances and durations (in seconds) are easy to
-          measure and drill; real turns introduce brief bank-angle transition arcs.
+          <strong>Turn Transitions:</strong> Direction changes are modeled as
+          coordinated banked turn arcs using aerodynamic turn rate
+          (<code>ω = 1091 · tan(bank) / TAS</code>) and wind-integrated
+          groundspeed around each arc, with configurable bank angle (15°–30°)
+          and roll-in lead distance so rollout aligns with the next leg.
         </li>
       </ul>
     </section>

@@ -611,6 +611,16 @@ tbody tr.active-leg {
   background: rgba(56, 189, 248, 0.16);
 }
 
+tbody tr.turn-row {
+  background: rgba(148, 163, 184, 0.04);
+  color: #cbd5e1;
+}
+
+tbody tr.turn-row.active-leg {
+  background: rgba(56, 189, 248, 0.2);
+  color: #ffffff;
+}
+
 tbody td {
   padding: 8px 10px;
   white-space: nowrap;

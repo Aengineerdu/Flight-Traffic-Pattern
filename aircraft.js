@@ -24,7 +24,8 @@ window.AIRCRAFT_PROFILES = [
       downwind2: { power: '1500 RPM',         flaps: '10°', note: 'ABEAM THE NUMBERS: Reduce power to 1500 RPM, Flaps 10°, slow to 80 KIAS, descend -500 fpm. Turn base when threshold is 45° behind your shoulder.' },
       base:      { power: '1500 RPM',         flaps: '20°', note: 'Add Flaps 20°, trim for 75 KIAS, maintain -500 fpm. Judge wind so you do not overshoot final.' },
       final:     { power: 'Adjust (~1400 RPM)', flaps: '30°', note: 'Align with centerline, Flaps 30°, pitch for 65 KIAS. Control glideslope with power, airspeed with pitch.' },
-      rollout:   { power: 'Idle',             flaps: '30°', note: 'Flare over aiming point, touch down on main wheels, hold centerline during rollout.' }
+      rollout:   { power: 'Idle',             flaps: '30°', note: 'Flare over aiming point, touch down on main wheels, hold centerline during rollout.' },
+      turn:      { power: 'Maintain',         flaps: 'As set', note: 'Smooth coordinated turn—watch airspeed, altitude/descent rate, and wind drift so you roll out on track.' }
     }
   },
   {
@@ -51,7 +52,8 @@ window.AIRCRAFT_PROFILES = [
       downwind2: { power: '15" MP',           flaps: 'App (12°)', note: 'ABEAM THE NUMBERS: Gear Down (3 green!), Flaps Approach (12°), 15" MP, slow to 100 KIAS, descend -550 fpm.' },
       base:      { power: '14" MP',           flaps: 'App (12°)', note: 'Slow to 90 KIAS, maintain -550 fpm. Verify gear down and locked before turning final.' },
       final:     { power: '12–14" MP',        flaps: 'Full (30°)',note: 'Full Flaps (30°), pitch for 80 KIAS on 3° glidepath. Smooth power adjustments.' },
-      rollout:   { power: 'Idle',             flaps: 'Full (30°)',note: 'Smooth roundout, touch down on mains, maintain directional control.' }
+      rollout:   { power: 'Idle',             flaps: 'Full (30°)',note: 'Smooth roundout, touch down on mains, maintain directional control.' },
+      turn:      { power: 'Maintain',         flaps: 'As set',    note: 'Smooth coordinated turn—lead your rollout to align with the next leg without overshooting.' }
     }
   },
   {
@@ -78,7 +80,8 @@ window.AIRCRAFT_PROFILES = [
       downwind2: { power: '30% Power',        flaps: '50%',       note: 'ABEAM THE NUMBERS: Power 30%, Flaps 50%, slow to 95 KIAS, start -550 fpm descent. Turn base at 45° sightline.' },
       base:      { power: '25% Power',        flaps: '50%',       note: 'Trim for 88 KIAS, hold -550 fpm. Watch groundspeed closely in a tailwind.' },
       final:     { power: '20% Power',        flaps: '100%',      note: 'Flaps 100% (<104 KIAS), fly 80 KIAS down 3° glidepath. Cross threshold ~75 KIAS.' },
-      rollout:   { power: 'Idle',             flaps: '100%',      note: 'Avoid floating—smooth flare, hold nose slightly up on touchdown.' }
+      rollout:   { power: 'Idle',             flaps: '100%',      note: 'Avoid floating—smooth flare, hold nose slightly up on touchdown.' },
+      turn:      { power: 'Maintain',         flaps: 'As set',    note: 'Smooth coordinated turn—keep bank angle ≤30° in the pattern and monitor airspeed.' }
     }
   }
 ];

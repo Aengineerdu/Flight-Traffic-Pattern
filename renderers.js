@@ -268,12 +268,72 @@
     ctx.fill();
     ctx.restore();
 
-    // Draw Pattern Legs
+    // Draw Pattern Legs (Straight + Curved Banked Turns)
     for (let i = 0; i < legs.length; i++) {
       const leg = legs[i];
+      const isActive = i === sample.legIndex;
+
+      if (leg.isTurn && leg.turn) {
+        const tr = leg.turn;
+        const arcSteps = 24;
+        ctx.save();
+        ctx.strokeStyle = leg.color;
+        ctx.lineWidth = isActive ? 4.4 : 2.8;
+        ctx.globalAlpha = isActive ? 1 : 0.88;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let k = 0; k <= arcSteps; k++) {
+          const f = k / arcSteps;
+          const ang = tr.startAngleMath + tr.sweepMath * f;
+          const px = toPx(tr.cx + Math.cos(ang) * tr.radiusNm);
+          const py = toPy(tr.cy + Math.sin(ang) * tr.radiusNm);
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Roll-in point marker (where pilot initiates bank)
+        const sxPx = toPx(tr.sx);
+        const syPx = toPy(tr.sy);
+        ctx.fillStyle = isActive ? '#ffffff' : leg.color;
+        ctx.beginPath();
+        ctx.arc(sxPx, syPx, isActive ? 3.5 : 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Compact turn-time badge on outside of curve
+        if (options.showLegBadges) {
+          const midAng = tr.startAngleMath + tr.sweepMath * 0.5;
+          const mx = toPx(tr.cx + Math.cos(midAng) * tr.radiusNm);
+          const my = toPy(tr.cy + Math.sin(midAng) * tr.radiusNm);
+          const ox = Math.cos(midAng) * 18;
+          const oy = -Math.sin(midAng) * 18;
+          const text = `↻ ${Math.round(leg.durationSec)}s`;
+
+          ctx.save();
+          ctx.font = '700 9.5px ui-monospace, Menlo, monospace';
+          const tw = ctx.measureText(text).width;
+          const rx = Math.max(8, Math.min(w - tw - 16, mx + ox - tw * 0.5 - 4));
+          const ry = Math.max(8, Math.min(h - 22, my + oy - 7));
+          ctx.fillStyle = isActive ? 'rgba(15, 23, 42, 0.96)' : 'rgba(8, 13, 24, 0.84)';
+          ctx.strokeStyle = isActive ? leg.color : 'rgba(148, 163, 184, 0.3)';
+          ctx.lineWidth = isActive ? 1.4 : 1;
+          ctx.beginPath();
+          ctx.roundRect(rx, ry, tw + 8, 15, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isActive ? '#ffffff' : '#cbd5e1';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, rx + (tw + 8) * 0.5, ry + 7.5);
+          ctx.restore();
+        }
+        continue;
+      }
+
       const x0 = toPx(leg.x0), y0 = toPy(leg.y0);
       const x1 = toPx(leg.x1), y1 = toPy(leg.y1);
-      const isActive = i === sample.legIndex;
 
       ctx.save();
       ctx.strokeStyle = leg.color;
@@ -527,9 +587,9 @@
         ctx.setLineDash([]);
       }
 
-      // Leg label at top if wide enough
+      // Leg label at top if wide enough (skip narrow turn arcs)
       const segW = x1 - x0;
-      if (segW > 36 && leg.key !== 'takeoff' && leg.key !== 'rollout') {
+      if (segW > 36 && !leg.isTurn && leg.key !== 'takeoff' && leg.key !== 'rollout') {
         ctx.font = '700 9.5px -apple-system, sans-serif';
         ctx.fillStyle = leg.color;
         ctx.textAlign = 'center';
