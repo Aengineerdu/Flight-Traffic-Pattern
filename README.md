@@ -7,7 +7,7 @@ An interactive, zero-dependency web simulator for learning airport traffic patte
 - **Welcome & Training Guide (`index.html`):** Landing page explaining what the simulation models, how to practice effectively, and color-coded leg references.
 - **Abstract Airport (`abstract.html`):** Clean runway-up schematic view with customizable runway length, heading, and field elevation.
 - **KPHL — Philadelphia International Airport (`phl.html`):** North-Up real-airport variant overlaid on a greyed-down real satellite or street/river basemap (Esri World Imagery / OpenStreetMap) with official FAA coordinates and headings for **Runway 27R** (`9,500 ft`, `267°M / 255°T`) and **Runway 35** (`6,500 ft`, `351°M / 339°T`) at KPHL (`36 ft MSL`).
-- **Companion ATC Simulator:** [PHL ATC Approach & Handoff Simulator](https://aengineerdu.github.io/PHL-Approach-and-Land/) — visualizes how inbound aircraft approaching KPHL transition from En-Route Center (ZNY/ZDC) through PHL TRACON Feeder & Final to Tower and Ground.
+- **Companion ATC Simulator:** [Multi-Airport ATC Approach & Handoff Simulator](https://aengineerdu.github.io/Multiple-Airports-ATC-Approach/) — visualizes how inbound aircraft transition from En-Route Center through TRACON Feeder & Final to Tower and Ground across 12 North American hubs (`KPHL`, `KATL`, `KBOS`, `KDEN`, `KDFW`, `KJFK`, `KLAX`, `KORD`, `KPVD`, `KSEA`, `KSFO`, `CYYZ`).
 
 ## Key Features
 
